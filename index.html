@@ -1,865 +1,2471 @@
 <!DOCTYPE html>
-<html lang="pt-br">
-
+<html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PontoEletrônico Pro • GitHub DB</title>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<style>
+:root {
+  --bg-main: #121212;
+  --bg-card: #1c1c1e;
+  --bg-elevated: #262629;
+  --bg-input: #141416;
+  --gold: #D4AF37;
+  --gold-hover: #e5c158;
+  --gold-dim: rgba(212, 175, 55, 0.14);
+  --text-main: #f4f4f6;
+  --text-muted: #a1a1aa;
+  --border: #2e2e32;
+  --success: #22c55e;
+  --danger: #ef4444;
+  --info: #3b82f6;
+  --orange: #f59e0b;
+}
 
-<title>Bruna Construções</title>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
 
-<link rel="stylesheet" href="style.css">
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background-color: var(--bg-main);
+  color: var(--text-main);
+  line-height: 1.45;
+  min-height: 100vh;
+  padding-bottom: 40px;
+}
+
+.app-header {
+  background: linear-gradient(180deg, #1a1a1d 0%, var(--bg-main) 100%);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 16px;
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+
+.header-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-badge {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--gold-dim);
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 16px;
+}
+
+.brand-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--gold);
+  letter-spacing: 0.3px;
+}
+
+.brand-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  position: relative;
+}
+
+.live-clock-box {
+  text-align: right;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  padding: 7px 12px;
+  border-radius: 10px;
+}
+
+.live-time {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.live-date {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: capitalize;
+}
+
+.menu-anchor {
+  position: relative;
+}
+
+.corner-popup-menu {
+  display: none;
+  position: fixed;
+  top: 68px;
+  right: 16px;
+  width: 248px;
+  background: var(--bg-card);
+  border: 1px solid var(--gold);
+  border-radius: 12px;
+  padding: 8px;
+  z-index: 90;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.75);
+  flex-direction: column;
+  gap: 4px;
+}
+
+.corner-popup-menu.open {
+  display: flex;
+}
+
+.popup-menu-item {
+  width: 100%;
+  background: transparent;
+  color: var(--text-main);
+  border: 1px solid transparent;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.popup-menu-item:hover {
+  background: var(--bg-elevated);
+  border-color: var(--border);
+}
+
+.popup-menu-item.active {
+  background: var(--gold);
+  color: #121212;
+  font-weight: 700;
+}
+
+.popup-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 4px 0;
+}
+
+.container {
+  max-width: 1120px;
+  margin: 18px auto 0;
+  padding: 0 14px;
+}
+
+.tab-panel {
+  display: none;
+}
+
+.tab-panel.active {
+  display: block;
+}
+
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.card-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.card-desc {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.grid-4 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 12px;
+}
+
+label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+input, select, textarea {
+  width: 100%;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  color: var(--text-main);
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: var(--gold);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 14px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 700;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.btn-gold {
+  background: var(--gold);
+  color: #121212;
+}
+
+.btn-gold:hover {
+  background: var(--gold-hover);
+}
+
+.btn-outline {
+  background: transparent;
+  color: var(--gold);
+  border-color: var(--gold);
+}
+
+.btn-outline:hover {
+  background: var(--gold-dim);
+}
+
+.btn-dark {
+  background: var(--bg-elevated);
+  color: var(--text-main);
+  border-color: var(--border);
+}
+
+.btn-dark:hover {
+  border-color: var(--gold);
+}
+
+.btn-danger {
+  background: rgba(239, 68, 68, 0.15);
+  color: #f87171;
+  border-color: rgba(239, 68, 68, 0.4);
+}
+
+.btn-sm {
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+.btn-punch {
+  width: 100%;
+  padding: 16px;
+  font-size: 16px;
+  border-radius: 12px;
+  margin-top: 8px;
+}
+
+.punch-steps {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin: 14px 0;
+}
+
+@media (min-width: 640px) {
+  .punch-steps {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.step-box {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  text-align: center;
+}
+
+.step-box.done {
+  border-color: var(--success);
+  background: rgba(34, 197, 94, 0.08);
+}
+
+.step-box.current {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 1px var(--gold);
+}
+
+.step-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+.step-time {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-main);
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.step-sub {
+  font-size: 11px;
+  color: var(--gold);
+  margin-top: 2px;
+}
+
+.badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.badge-gold {
+  background: var(--gold-dim);
+  color: var(--gold);
+  border: 1px solid rgba(212, 175, 55, 0.4);
+}
+
+.badge-danger {
+  background: rgba(239, 68, 68, 0.16);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.45);
+}
+
+.badge-info {
+  background: rgba(59, 130, 246, 0.15);
+  color: #60a5fa;
+}
+
+.badge-muted {
+  background: rgba(161, 161, 170, 0.15);
+  color: #d4d4d8;
+}
+
+.badge-success {
+  background: rgba(34, 197, 94, 0.15);
+  color: #4ade80;
+}
+
+.badge-warn {
+  background: rgba(245, 158, 11, 0.16);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.45);
+}
+
+.days-selector {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.day-chip {
+  padding: 7px 12px;
+  border-radius: 8px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+}
+
+.day-chip.selected {
+  background: var(--gold);
+  color: #121212;
+  border-color: var(--gold);
+}
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  min-width: 680px;
+}
+
+th, td {
+  padding: 8px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+
+th {
+  background: var(--bg-elevated);
+  color: var(--gold);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+tr:last-child td {
+  border-bottom: none;
+}
+
+@media (max-width: 640px) {
+  table {
+    font-size: 11.5px;
+    min-width: 620px;
+  }
+  th, td {
+    padding: 7px 8px;
+  }
+  .badge {
+    font-size: 10px;
+    padding: 2px 6px;
+  }
+  .btn-sm {
+    padding: 5px 8px;
+    font-size: 11px;
+  }
+}
+
+.stat-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.stat-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+.stat-value {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--gold);
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-value.alert-danger {
+  color: #ef4444;
+}
+
+.stat-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.info-strip {
+  background: var(--bg-elevated);
+  border-left: 3px solid var(--gold);
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+
+.gate-screen {
+  max-width: 460px;
+  margin: 48px auto;
+  padding: 0 16px;
+}
+
+.swal2-popup.dark-gold-popup {
+  background: #1c1c1e !important;
+  color: #f4f4f6 !important;
+  border: 1px solid #D4AF37 !important;
+}
+
+.swal2-title, .swal2-html-container {
+  color: #f4f4f6 !important;
+}
+
+.swal2-input, .swal2-select {
+  background: #121212 !important;
+  color: #f4f4f6 !important;
+  border: 1px solid #3f3f46 !important;
+}
+
+.toast-box {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  left: 20px;
+  max-width: 420px;
+  margin: 0 auto;
+  background: #1e1e22;
+  color: #f4f4f6;
+  border: 1px solid var(--gold);
+  padding: 12px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  z-index: 9999;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+  display: none;
+}
+
+.toast-box.show {
+  display: block;
+}
+</style>
 </head>
-
 <body>
 
-
-<div class="app">
-    
-
-    <!-- TOPO -->
-
-    <header class="topo">
-        <h1>Bruna Construções</h1>
-    </header>
-
-    <!-- CONTEÚDO -->
-
-    <main>
-        <section id="aba-inicial" class="aba ativa">
-    
-    <div class="card card-inicial-compacto">
-        <h2>Navegação Rápida</h2>
-        <p class="subtitulo">Digite o nome da aba ou serviço para localizar</p>
-        
-        <div class="grupo-busca-inicial">
-            <label for="buscadorGeral">O que você deseja acessar?</label>
-            <input type="text" 
-                   id="buscadorGeral" 
-                   class="input-principal-pequeno" 
-                   list="abasDoSistema" 
-                   placeholder="Pesquise por Estoque, Ponto, Indicadores...">
-            
-            <datalist id="abasDoSistema">
-                <option value="Consultar Funcionário (Indicadores)"></option>
-                <option value="Controle de Ponto"></option>
-                <option value="Gerenciamento de Estoque / Materiais"></option>
-                <option value="Controle de Armários"></option>
-                <option value="Relatório de Almoço (Food)"></option>
-            </datalist>
-            
-            <p class="dica-busca">*Selecione a opção desejada na lista acima.</p>
-        </div>
+<div id="tokenGateScreen" class="gate-screen">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Acesso ao Banco GitHub</div>
+        <div class="card-desc">jirineu / apontamento_db • Primeiro acesso via Token</div>
+      </div>
+      <span class="badge badge-gold">GitHub REST API</span>
     </div>
-
-    <div class="card card-inicial-compacto">
-        <h2>Atalhos do Sistema</h2>
-        <div class="grade-botoes-compactos">
-            
-            <button class="btn-inicial-sm btn-indicadores" onclick="abrirAba('indicadores')">
-                <span>📊</span> Consultar Funcionário
-            </button>
-
-            <button class="btn-inicial-sm" onclick="abrirAba('ponto')">
-                <span>🕒</span> Controle de Ponto
-            </button>
-
-            <button class="btn-inicial-sm" onclick="abrirAba('estoque')">
-                <span>📦</span> Estoque / Materiais
-            </button>
-
-            <button class="btn-inicial-sm" onclick="abrirAba('armarios')">
-                <span>🔒</span> Armários
-            </button>
-
-            <button class="btn-inicial-sm" onclick="abrirAba('food')">
-                <span>🍔</span> Relatório Food
-            </button>
-            
-        </div>
-    </div>
-
-</section>
-
-<section id="aba-login" class="aba ativa" style="max-width: 400px; margin: 40px auto; padding: 10px;">
-            <div class="card">
-                <h2>Acesso ao Sistema</h2>
-                
-                <label for="login-usuario">Usuário / Nome</label>
-                <input type="text" id="login-usuario" placeholder="Digite seu usuário">
-
-                <label for="login-senha">Senha</label>
-                <input type="password" id="login-senha" placeholder="Digite sua senha">
-
-                <button onclick="executarLogin()">Entrar</button>
-                
-                <p id="mensagem-erro" style="color: #e74c3c; text-align: center; margin-top: 12px; font-weight: bold; display: none;"></p>
-            </div>
-        </section>
-        <!-- ========================= -->
-        <!-- ABA ESTOQUE -->
-        <!-- ========================= -->
-
-        <section id="aba-estoque" class="aba" style="display: none;">
-
-    <div class="card">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-            <h2 style="margin: 0;">Registrar Saída</h2>
-            <button type="button" id="btn-ir-para-lista" class="btn-mais" title="Abrir Lista de Materiais">+</button>
-        </div>
-
-        <label>Material</label>
-        <input type="text" id="material">
-
-        <label>Quantidade</label>
-        <input type="number" id="quantidade">
-
-        <label>Funcionário</label>
-        <input type="text" id="funcionario">
-
-        <button onclick="registrarSaida()">
-            Registrar
-        </button>
-    </div>
-
-    <div class="card">
-        <h2>Histórico</h2>
-        <div id="historico"></div>
-    </div>
-
-</section>
-
-
-<section id="aba-materiais" class="aba" style="display: none; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #333; max-width: 800px; margin: 0 auto; padding: 0px; box-sizing: border-box;">
-  
-    <div class="card" style="background: #ffffff; border-radius: 12px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.1); padding: 20px; margin-bottom: 25px; border: 1px solid #eef2f5;">
-        <h2 style="margin-top: 0; margin-bottom: 20px; font-size: 20px; color: #1a202c; font-weight: 600; display: flex; align-items: center; gap: 8px;">
-            <span>📦</span> Adicionar Novo Material
-        </h2>
-        
-        <div style="margin-bottom: 16px;">
-            <label for="input-material" style="display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: #4a5568;">Nome do Material</label>
-            <input type="text" id="input-material" placeholder="Ex: Cabo de Rede Cat6 Furukawa" style="width: 100%; padding: 12px; border: 1px solid #cbd5e0; border-radius: 6px; font-size: 14px; box-sizing: border-box; transition: border-color 0.2s; background-color: #f7fafc;">
-        </div>
-        
-        <div style="margin-bottom: 20px;">
-            <label for="input-prioridade" style="display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: #4a5568;">Prioridade</label>
-            <select id="input-prioridade" style="width: 100%; padding: 12px; border: 1px solid #cbd5e0; border-radius: 6px; font-size: 14px; box-sizing: border-box; background-color: #f7fafc; cursor: pointer;">
-                <option value="" disabled selected>Selecione a prioridade...</option>
-                <option value="Alta">Alta</option>
-                <option value="Média">Média</option>
-                <option value="Baixa">Baixa</option>
-                <option value="Urgência">Urgência</option>
-            </select>
-        </div>
-        
-     <button type="button" id="btn-adicionar-material" style="width: 100%; background: linear-gradient(135deg, #007bff 0%, #0056b3 100%); color: white; border: none; padding: 14px; font-size: 15px; font-weight: bold; border-radius: 6px; cursor: pointer; box-shadow: 0 2px 4px rgba(0, 123, 255, 0.2); transition: all 0.2s;">
-    Adicionar à Lista
-</button>
-    </div>
-
-    <div class="card" style="background: #ffffff; border-radius: 12px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.1); padding: 8px; border: 1px solid #eef2f5;">
-        <h2 style="margin-top: 12; margin-bottom: 20px; margin-left: 24px; margin-right: 12px; font-size: 20px; color: #1a202c; font-weight: 600; display: flex; align-items: center; gap: 12px;">
-            <span>📋</span> Lista Atual de Materiais
-        </h2>
-        
-        <div id="lista-materiais-container" style="display: flex; flex-direction: column; padding: 0px;">
-            <p class="txt-vazio" style="color: #718096; font-style: italic; text-align: center; padding: 30px; background: #f7fafc; border-radius: 8px; border: 1px dashed #e2e8f0; margin: 0;">
-                Nenhum material carregado...
-            </p>
-        </div>
-    </div>
-
-    <button type="button" id="btn-flutuante-carrinho" class="btn-carrinho-flutuante" title="Abrir Carrinho" style="position: fixed; bottom: 25px; right: 25px; width: 50px; height: 50px; background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%); color: white; border: none; border-radius: 50%; font-size: 24px; cursor: pointer; box-shadow: 0 4px 10px rgba(40, 167, 69, 0.4); display: flex; align-items: center; justify-content: center; transition: transform 0.2s; z-index: 999;">
-        🛒
-    </button>
-
-    <div id="pop-up-carrinho" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(26, 32, 44, 0.6); backdrop-filter: blur(4px); z-index: 1000; justify-content: center; align-items: center; padding: 15px; box-sizing: border-box;">
-        
-        <div style="background-color: #ffffff; width: 100%; max-width: 480px; border-radius: 14px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); display: flex; flex-direction: column; max-height: 85vh; border: 1px solid #e2e8f0;">
-            
-            <div style="display: flex; padding: 18px 24px; border-bottom: 1px solid #edf2f7; background-color: #f7fafc; border-top-left-radius: 14px; border-top-right-radius: 14px;">
-                <h3 style="margin: 0; font-size: 18px; color: #2d3748; font-weight: 600; display: flexbox; align-items: center; gap: 8px;">🛒 Compras</h3>
-                <button type="button" id="btn-fechar-popup" style="background: none; border: none; font-size: 24px; font-weight: bold; color: #a0aec0; cursor: pointer; padding: 0; line-height: 1; transition: color 0.2s; margin-right: 2px;">&times;</button>
-            </div>
-
-            <div style="padding: 24px; overflow-y: auto; flex-grow: 1;">
-                
-                <div style="display: flex; gap: 12px; margin-bottom: 20px;">
-    <div style="flex: 1;">
-        <label for="input-valor-hist" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #4a5568;">Valor Total (R$)</label>
-        <input type="number" id="input-valor-hist" step="0.01" placeholder="0,00" style="width: 100%; padding: 10px; border: 1px solid #cbd5e0; border-radius: 6px; box-sizing: border-box; font-size: 14px; background: #fdfdfd;">
-    </div>
-    <div style="flex: 1;">
-        <label for="input-responsavel-hist" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #4a5568;">Responsável</label>
-        <input type="text" id="input-responsavel-hist" placeholder="Quem comprou?" style="width: 100%; padding: 10px; border: 1px solid #cbd5e0; border-radius: 6px; box-sizing: border-box; font-size: 14px; background: #fdfdfd;">
-    </div>
-    <div style="flex: 1;">
-        <label for="input-empresa-hist" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #4a5568;">Empresa</label>
-        <input type="text" id="input-empresa-hist" placeholder="Filtrar empresa..." style="width: 100%; padding: 10px; border: 1px solid #cbd5e0; border-radius: 6px; box-sizing: border-box; font-size: 14px; background: #fdfdfd;">
-    </div>
+    <form id="tokenGateForm">
+      <div class="form-group">
+        <label for="ghTokenInput">Token de Acesso Pessoal (GitHub PAT)</label>
+        <input type="password" id="ghTokenInput" placeholder="ghp_..." required autocomplete="off">
+      </div>
+      <button type="submit" class="btn btn-gold" style="width:100%;">Conectar e Liberar Tela de Ponto</button>
+    </form>
+  </div>
 </div>
 
-                <h4 style="margin: 0 0 12px 0; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; color: #718096; border-bottom: 1px solid #edf2f7; padding-bottom: 6px; font-weight: 700;">Itens no Carrinho</h4>
-                
-                <div id="lista-carrinho-container" style="border: 1px solid #e2e8f0; border-radius: 8px; max-height: 220px; overflow-y: auto; background-color: #f7fafc; display: flex; flex-direction: column;">
-                    <p class="txt-vazio" style="color: #a0aec0; text-align: center; padding: 24px; font-size: 14px; margin: 0; font-style: italic;">O carrinho está vazio.</p>
-                </div>
-
-            </div>
-
-            <div style="padding: 18px 24px; border-top: 1px solid #edf2f7; background-color: #f7fafc; border-bottom-left-radius: 14px; border-bottom-right-radius: 14px;">
-                <button type="button" id="btn-salvar-historico" style="width: 100%; background: linear-gradient(135deg, #28a745 0%, #218838 100%); color: white; border: none; padding: 14px; font-size: 15px; font-weight: bold; border-radius: 6px; cursor: pointer; box-shadow: 0 2px 4px rgba(40, 167, 69, 0.2); transition: all 0.2s;" disabled>
-                    Finalizar e Salvar Histórico
-                </button>
-            </div>
-
+<div id="appShell" style="display:none;">
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge">P</div>
+        <div>
+          <div class="brand-title">PontoEletrônico Pro</div>
+          <div class="brand-sub" id="sessionStatusSub">jirineu/apontamento_db • Modo Ponto</div>
         </div>
-    </div>
+      </div>
 
-</section>
-
-
-<div id="pop-up-carrinho" class="modal-overlay">
-    <div class="modal-content">
-        
-        <div class="modal-header">
-            <h2 style="margin: 0; font-size: 18px;">Carrinho / Histórico de Lista</h2>
-            <button type="button" id="btn-fechar-popup" class="btn-fechar">&times;</button>
+      <div class="header-right">
+        <div class="live-clock-box">
+          <div class="live-time" id="liveTime">00:00:00</div>
+          <div class="live-date" id="liveDate">Carregando...</div>
         </div>
 
-        <div class="modal-body" style="padding: 15px; overflow-y: auto;">
-            
-   <div class="formulario-carrinho-topo" style="background-color: #f8f9fa; padding: 12px; border-radius: 6px; margin-bottom: 15px; border: 1px solid #ddd; display: flex; gap: 8px;">
-    
-    <div style="flex: 1;">
-        <label for="input-valor-hist" style="display: block; font-weight: 500; margin-bottom: 4px; font-size: 13px; color: #495057;">Valor Total (R$)</label>
-        <input type="number" id="input-valor-hist" step="0.01" min="0" placeholder="0,00" style="width: 100%; padding: 6px; border: 1px solid #ced4da; border-radius: 4px; box-sizing: border-box; height: 35px;">
+        <div class="menu-anchor">
+          <button class="btn btn-outline btn-sm" id="btnToggleMenu">Menu ▾</button>
+          <div class="corner-popup-menu" id="cornerPopupMenu">
+            <button class="popup-menu-item active" data-tab="ponto">Bater Ponto</button>
+            <button class="popup-menu-item admin-only-item" data-tab="funcionarios" style="display:none;">Funcionários</button>
+            <button class="popup-menu-item admin-only-item" data-tab="regras" style="display:none;">Feriados & Horas Extras</button>
+            <button class="popup-menu-item admin-only-item" data-tab="folha" style="display:none;">Admin • Folha & Edição</button>
+            <button class="popup-menu-item admin-only-item" data-tab="fechamento" style="display:none;">Admin • Fechamento & PDF</button>
+            <div class="popup-divider"></div>
+            <div id="adminMenuAuthContainer"></div>
+          </div>
+        </div>
+      </div>
     </div>
-    
-    <div style="flex: 1;">
-        <label for="input-responsavel-hist" style="display: block; font-weight: 500; margin-bottom: 4px; font-size: 13px; color: #495057;">Responsável</label>
-        <input type="text" id="input-responsavel-hist" placeholder="Quem comprou" style="width: 100%; padding: 6px; border: 1px solid #ced4da; border-radius: 4px; box-sizing: border-box; height: 35px;">
-    </div>
+  </header>
 
-    <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px;">
-        <input type="hidden" id="input-empresa-hist" value="">
-        
-        <button type="button" class="btn-opcao-empresa" onclick="selecionarEmpresa(this, 'Bruna construção')" style="width: 100%; padding: 5px; font-size: 11px; background-color: #fff; color: #495057; border: 1px solid #ced4da; border-radius: 4px; cursor: pointer; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; height: 22px; line-height: 1;">Bruna Const.</button>
-        <button type="button" class="btn-opcao-empresa" onclick="selecionarEmpresa(this, 'Gomes Lopes')" style="width: 100%; padding: 5px; font-size: 11px; background-color: #fff; color: #495057; border: 1px solid #ced4da; border-radius: 4px; cursor: pointer; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; height: 22px; line-height: 1;">Gomes Lopes</button>
-    </div>
+  <main class="container">
 
+    <section class="tab-panel active" id="tab-ponto">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Registro de Ponto Sequencial</div>
+            <div class="card-desc">1ª Manhã → 2ª Saída Almoço → 3ª Retorno Almoço → 4ª Fim de Expediente</div>
+          </div>
+          <span class="badge badge-gold" id="todayTypeBadge">Dia Útil</span>
+        </div>
+
+        <div class="grid-2" id="punchSelectorsGrid">
+          <div class="form-group">
+            <label for="punchEmployeeSelect">Selecione o Funcionário</label>
+            <select id="punchEmployeeSelect"></select>
+          </div>
+          <div class="form-group" id="punchDateGroup" style="display:none;">
+            <label for="punchDateInput">Data da Batida</label>
+            <input type="date" id="punchDateInput">
+          </div>
+        </div>
+
+        <div class="info-strip" id="employeeScheduleInfo">
+          Nenhum funcionário cadastrado ainda. Faça login como administrador para cadastrar.
+        </div>
+
+        <div class="punch-steps" id="punchStepsContainer">
+          <div class="step-box" id="stepBox0">
+            <div class="step-label">1ª Batida</div>
+            <div class="step-time" id="stepTime0">--:--</div>
+            <div class="step-sub">Entrada Manhã</div>
+          </div>
+          <div class="step-box" id="stepBox1">
+            <div class="step-label">2ª Batida</div>
+            <div class="step-time" id="stepTime1">--:--</div>
+            <div class="step-sub">Saída Almoço</div>
+          </div>
+          <div class="step-box" id="stepBox2">
+            <div class="step-label">3ª Batida</div>
+            <div class="step-time" id="stepTime2">--:--</div>
+            <div class="step-sub">Retorno Almoço</div>
+          </div>
+          <div class="step-box" id="stepBox3">
+            <div class="step-label">4ª Batida</div>
+            <div class="step-time" id="stepTime3">--:--</div>
+            <div class="step-sub">Fim de Expediente</div>
+          </div>
+        </div>
+
+        <button class="btn btn-gold btn-punch" id="btnPunchAction" disabled>Sem Funcionários Cadastrados</button>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="tab-funcionarios">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title" id="empFormTitle">Cadastrar Funcionário</div>
+            <div class="card-desc">Defina função, jornada, direito de almoço, folgas semanais e salário</div>
+          </div>
+          <button class="btn btn-dark btn-sm" id="btnCancelEmpEdit" style="display:none;">Cancelar Edição</button>
+        </div>
+
+        <form id="employeeForm">
+          <input type="hidden" id="empId">
+          <div class="grid-3">
+            <div class="form-group">
+              <label for="empName">Nome Completo</label>
+              <input type="text" id="empName" placeholder="Ex: João Silva" required>
+            </div>
+            <div class="form-group">
+              <label for="empRole">Função / Cargo</label>
+              <input type="text" id="empRole" placeholder="Ex: Auxiliar de Estoque" required>
+            </div>
+            <div class="form-group">
+              <label for="empSalary">Salário Mensal (R$)</label>
+              <input type="number" id="empSalary" step="0.01" min="0" placeholder="Ex: 2400.00" required>
+            </div>
+          </div>
+
+          <div class="grid-4">
+            <div class="form-group">
+              <label for="empEntry">Entrada Manhã</label>
+              <input type="time" id="empEntry" value="08:00" required>
+            </div>
+            <div class="form-group">
+              <label for="empExit">Saída Expediente</label>
+              <input type="time" id="empExit" value="17:00" required>
+            </div>
+            <div class="form-group">
+              <label for="empLunchAllowanceHours">Direito de Almoço (horas)</label>
+              <input type="number" id="empLunchAllowanceHours" step="0.25" min="0" max="6" value="1" required>
+            </div>
+            <div class="form-group">
+              <label for="empMonthlyHours">Carga Horária Mensal Base (h)</label>
+              <input type="number" id="empMonthlyHours" min="40" max="300" value="220" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Dias de Folga na Semana</label>
+            <div class="days-selector" id="daysOffSelector">
+              <span class="day-chip" data-day="0">Dom</span>
+              <span class="day-chip" data-day="1">Seg</span>
+              <span class="day-chip" data-day="2">Ter</span>
+              <span class="day-chip" data-day="3">Qua</span>
+              <span class="day-chip" data-day="4">Qui</span>
+              <span class="day-chip" data-day="5">Sex</span>
+              <span class="day-chip selected" data-day="6">Sáb</span>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-gold" id="btnSaveEmp">Salvar Funcionário</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Funcionários Cadastrados</div>
+            <div class="card-desc">Escalas, direito de almoço, folgas e remunerações ativas</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nome</th>
+                <th>Função</th>
+                <th>Expediente</th>
+                <th>Almoço</th>
+                <th>Folgas</th>
+                <th>Salário</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="employeesTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="tab-regras">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Percentuais de Hora Extra</div>
+              <div class="card-desc">Adicional sobre o valor da hora normal por tipo de dia</div>
+            </div>
+          </div>
+
+          <form id="otConfigForm">
+            <div class="form-group">
+              <label for="otWeekdayPct">Hora Extra — Dia Útil (% adicional)</label>
+              <input type="number" id="otWeekdayPct" step="1" min="0" max="300" value="50" required>
+            </div>
+            <div class="form-group">
+              <label for="otSundayPct">Hora Extra — Domingo (% adicional)</label>
+              <input type="number" id="otSundayPct" step="1" min="0" max="300" value="100" required>
+            </div>
+            <div class="form-group">
+              <label for="otHolidayPct">Hora Extra — Feriado (% adicional)</label>
+              <input type="number" id="otHolidayPct" step="1" min="0" max="300" value="100" required>
+            </div>
+            <div class="form-group">
+              <label for="otToleranceMin">Tolerância Diária para Hora Extra (minutos)</label>
+              <input type="number" id="otToleranceMin" step="1" min="0" max="60" value="10" required>
+            </div>
+            <button type="submit" class="btn btn-gold">Salvar Regras de Hora Extra</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Apontar Feriado</div>
+              <div class="card-desc">Datas cadastradas como feriado aplicam regra de Feriado</div>
+            </div>
+          </div>
+
+          <form id="holidayForm">
+            <div class="grid-2">
+              <div class="form-group">
+                <label for="holidayDate">Data do Feriado</label>
+                <input type="date" id="holidayDate" required>
+              </div>
+              <div class="form-group">
+                <label for="holidayName">Descrição / Feriado</label>
+                <input type="text" id="holidayName" placeholder="Ex: Confraternização" required>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-outline">Adicionar Feriado</button>
+          </form>
+
+          <div class="table-wrap" style="margin-top: 16px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Data</th>
+                  <th>Descrição</th>
+                  <th>Ação</th>
+                </tr>
+              </thead>
+              <tbody id="holidaysTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="tab-folha">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Administração • Folha de Ponto e Edição</div>
+            <div class="card-desc">Mostra todos os dias do mês (datas em branco, folgas, feriados trabalhados ou não)</div>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="form-group">
+            <label for="adminEmpSelect">Funcionário</label>
+            <select id="adminEmpSelect"></select>
+          </div>
+          <div class="form-group">
+            <label for="adminMonthInput">Mês de Referência</label>
+            <input type="month" id="adminMonthInput">
+          </div>
+          <div class="form-group" style="justify-content: flex-end;">
+            <button class="btn btn-outline" id="btnAddManualDay">+ Lançar / Editar Dia</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Tipo</th>
+                <th>Situação</th>
+                <th>1ª</th>
+                <th>2ª</th>
+                <th>3ª</th>
+                <th>4ª</th>
+                <th>Trab.</th>
+                <th>Desc. BH</th>
+                <th>HE Útil</th>
+                <th>HE Dom.</th>
+                <th>HE Fer.</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="adminSheetTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="tab-fechamento">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Fechamento Mensal & Exportação em PDF</div>
+            <div class="card-desc">Folha completa do mês com datas em branco, folgas, feriados trabalhados ou não e horas extras</div>
+          </div>
+          <button class="btn btn-gold" id="btnDownloadPdf">Baixar Folha em PDF</button>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="closeEmpSelect">Funcionário</label>
+            <select id="closeEmpSelect"></select>
+          </div>
+          <div class="form-group">
+            <label for="closeMonthInput">Mês de Fechamento</label>
+            <input type="month" id="closeMonthInput">
+          </div>
+        </div>
+
+        <div class="info-strip" id="closingEmployeeBanner"></div>
+
+        <div class="grid-4" id="closingStatsGrid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Demonstrativo de Horas Extras por Categoria</div>
+            <div class="card-desc">Quantidade de horas e valores estimados por tipo de dia</div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Categoria</th>
+                <th>Adicional</th>
+                <th>Horas</th>
+                <th>Valor (R$)</th>
+              </tr>
+            </thead>
+            <tbody id="closingOtBreakdownBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Espelho de Ponto do Período (Todos os Dias do Mês)</div>
+            <div class="card-desc">Inclui datas em branco, folgas e feriados trabalhados ou não</div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Tipo</th>
+                <th>Situação</th>
+                <th>1ª</th>
+                <th>2ª</th>
+                <th>3ª</th>
+                <th>4ª</th>
+                <th>Trab.</th>
+                <th>Desc. BH</th>
+                <th>HE Útil</th>
+                <th>HE Dom.</th>
+                <th>HE Fer.</th>
+              </tr>
+            </thead>
+            <tbody id="closingRecordsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
 </div>
 
-            <div class="carrinho-lista-secao">
-                <h4 style="margin-top: 0; margin-bottom: 10px; border-bottom: 1px dashed #ccc; padding-bottom: 5px; font-size: 14px; color: #495057;">Itens no Carrinho</h4>
-                <div id="lista-carrinho-container" style="min-height: 50px;">
-                    <p class="txt-vazio" style="color: #6c757d; text-align: center; padding: 20px; font-size: 14px;">O carrinho está vazio.</p>
-                </div>
-            </div>
-        </div>
+<div class="toast-box" id="toastBox"></div>
 
-        <div class="modal-footer" style="padding: 12px 15px; border-top: 1px solid #dee2e6; text-align: right;">
-            <button type="button" id="btn-salvar-historico" disabled style="width: 100%; padding: 10px; font-weight: bold; cursor: pointer; border-radius: 4px;">
-                Finalizar e Salvar Histórico
-            </button>
-        </div>
+<script>
+const GH_OWNER = 'jirineu';
+const GH_REPO = 'apontamento_db';
+const GH_PATH = 'database.json';
+const GH_API_BASE = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${GH_PATH}`;
 
+const STORAGE_KEYS = {
+  TOKEN: 'ponto_gh_token_v1',
+  ADMIN_EMAIL: 'ponto_admin_email_v1'
+};
+
+const WEEKDAY_NAMES = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+
+const DEFAULT_DB = {
+  employees: [],
+  records: [],
+  holidays: [],
+  otRules: {
+    weekdayPct: 50,
+    sundayPct: 100,
+    holidayPct: 100,
+    toleranceMin: 10
+  },
+  adm: [],
+  admins: {}
+};
+
+let db = structuredClone(DEFAULT_DB);
+let ghFileSha = null;
+let ghToken = localStorage.getItem(STORAGE_KEYS.TOKEN) || '';
+let activeAdminEmail = sessionStorage.getItem(STORAGE_KEYS.ADMIN_EMAIL) || '';
+
+function utf8ToBase64(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) {
+    bin += String.fromCharCode(bytes[i]);
+  }
+  return btoa(bin);
+}
+
+function base64ToUtf8(b64) {
+  const clean = b64.replace(/\n/g, '');
+  const bin = atob(clean);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) {
+    bytes[i] = bin.charCodeAt(i);
+  }
+  return new TextDecoder().decode(bytes);
+}
+
+async function hashPassword(plain) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(plain));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+function normalizeDbPayload(raw) {
+  const admList = Array.isArray(raw.adm) ? raw.adm : [];
+  const adminsObj = raw.admins && typeof raw.admins === 'object' ? raw.admins : {};
+  return {
+    employees: Array.isArray(raw.employees) ? raw.employees : [],
+    records: Array.isArray(raw.records) ? raw.records : [],
+    holidays: Array.isArray(raw.holidays) ? raw.holidays : [],
+    otRules: {
+      weekdayPct: Number(raw.otRules?.weekdayPct ?? 50),
+      sundayPct: Number(raw.otRules?.sundayPct ?? 100),
+      holidayPct: Number(raw.otRules?.holidayPct ?? 100),
+      toleranceMin: Number(raw.otRules?.toleranceMin ?? 10)
+    },
+    adm: admList,
+    admins: adminsObj
+  };
+}
+
+function getAllowedAdminsList() {
+  const set = new Set();
+  if (Array.isArray(db.adm)) {
+    db.adm.forEach(item => {
+      if (typeof item === 'string' && item.trim()) {
+        set.add(item.trim().toLowerCase());
+      } else if (item && typeof item.email === 'string' && item.email.trim()) {
+        set.add(item.email.trim().toLowerCase());
+      }
+    });
+  }
+  if (db.admins && typeof db.admins === 'object') {
+    Object.keys(db.admins).forEach(k => {
+      if (k && k.trim()) set.add(k.trim().toLowerCase());
+    });
+  }
+  return Array.from(set);
+}
+
+function isAllowedAdminEmail(email) {
+  if (!email) return false;
+  const allowed = getAllowedAdminsList();
+  return allowed.includes(email.trim().toLowerCase());
+}
+
+async function fetchDatabaseFromGithub(token) {
+  const res = await fetch(GH_API_BASE, {
+    headers: {
+      'Authorization': `Bearer ${token}`,
+      'Accept': 'application/vnd.github+json'
+    }
+  });
+
+  if (res.status === 404) {
+    ghFileSha = null;
+    db = structuredClone(DEFAULT_DB);
+    await persistDatabaseToGithub(true);
+    return;
+  }
+
+  if (!res.ok) {
+    throw new Error(`Falha no GitHub (${res.status})`);
+  }
+
+  const json = await res.json();
+  ghFileSha = json.sha;
+  const decoded = base64ToUtf8(json.content || '');
+  db = normalizeDbPayload(decoded ? JSON.parse(decoded) : DEFAULT_DB);
+}
+
+async function persistDatabaseToGithub(silent = false) {
+  if (!ghToken) return;
+
+  const body = {
+    message: `sync: atualização ponto ${new Date().toISOString()}`,
+    content: utf8ToBase64(JSON.stringify(db, null, 2))
+  };
+  if (ghFileSha) body.sha = ghFileSha;
+
+  const res = await fetch(GH_API_BASE, {
+    method: 'PUT',
+    headers: {
+      'Authorization': `Bearer ${ghToken}`,
+      'Accept': 'application/vnd.github+json',
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(body)
+  });
+
+  if (!res.ok) {
+    const errText = await res.text();
+    if (!silent) showToast('Erro ao salvar no GitHub');
+    throw new Error(errText);
+  }
+
+  const updated = await res.json();
+  if (updated.content && updated.content.sha) {
+    ghFileSha = updated.content.sha;
+  }
+  if (!silent) {
+    showToast('Salvo no GitHub (apontamento_db)');
+  }
+}
+
+function getTodayStr() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function getCurrentMonthStr() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  return `${y}-${m}`;
+}
+
+function getCurrentTimeHHMM() {
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2, '0');
+  const min = String(now.getMinutes()).padStart(2, '0');
+  return `${h}:${min}`;
+}
+
+function getDaysInMonth(monthStr) {
+  if (!monthStr || !monthStr.includes('-')) return [];
+  const [y, m] = monthStr.split('-').map(Number);
+  const lastDay = new Date(y, m, 0).getDate();
+  const list = [];
+  for (let d = 1; d <= lastDay; d++) {
+    list.push(`${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`);
+  }
+  return list;
+}
+
+function showToast(msg) {
+  const box = document.getElementById('toastBox');
+  box.textContent = msg;
+  box.classList.add('show');
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => {
+    box.classList.remove('show');
+  }, 3000);
+}
+
+function timeToMinutes(hhmm) {
+  if (!hhmm || !hhmm.includes(':')) return null;
+  const [h, m] = hhmm.split(':').map(Number);
+  if (Number.isNaN(h) || Number.isNaN(m)) return null;
+  return h * 60 + m;
+}
+
+function minutesToHoursDecimal(mins) {
+  return Math.max(0, mins) / 60;
+}
+
+function formatHoursHM(mins) {
+  const safe = Math.max(0, Math.round(mins));
+  const h = Math.floor(safe / 60);
+  const m = safe % 60;
+  return `${String(h).padStart(2, '0')}h${String(m).padStart(2, '0')}m`;
+}
+
+function formatCurrency(val) {
+  return Number(val || 0).toLocaleString('pt-BR', {
+    style: 'currency',
+    currency: 'BRL'
+  });
+}
+
+function formatDateBR(dateStr) {
+  if (!dateStr || !dateStr.includes('-')) return dateStr;
+  const [y, m, d] = dateStr.split('-');
+  return `${d}/${m}/${y}`;
+}
+
+function getDayOfWeekFromDateStr(dateStr) {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  return new Date(y, m - 1, d).getDay();
+}
+
+function getHolidayForDate(dateStr) {
+  return db.holidays.find(h => h.date === dateStr) || null;
+}
+
+function classifyDay(dateStr) {
+  const holiday = getHolidayForDate(dateStr);
+  if (holiday) {
+    return { type: 'holiday', label: `Feriado (${holiday.name})` };
+  }
+  const dow = getDayOfWeekFromDateStr(dateStr);
+  if (dow === 0) {
+    return { type: 'sunday', label: 'Domingo' };
+  }
+  return { type: 'weekday', label: `Dia Útil (${WEEKDAY_NAMES[dow]})` };
+}
+
+function getLunchAllowanceMinutes(emp) {
+  const hrs = Number(emp.lunchAllowanceHours ?? 1);
+  return Math.max(0, Math.round(hrs * 60));
+}
+
+function getExpectedWorkMinutes(emp) {
+  const mEntry = timeToMinutes(emp.entry);
+  const mExit = timeToMinutes(emp.exit);
+  const lunchMins = getLunchAllowanceMinutes(emp);
+
+  if (mEntry === null || mExit === null) {
+    return 480;
+  }
+
+  let span = mExit - mEntry;
+  if (span < 0) span += 1440;
+
+  return Math.max(0, span - lunchMins);
+}
+
+function calculateWorkedMinutesFromPunches(punches) {
+  const p0 = timeToMinutes(punches[0]);
+  const p1 = timeToMinutes(punches[1]);
+  const p2 = timeToMinutes(punches[2]);
+  const p3 = timeToMinutes(punches[3]);
+
+  let total = 0;
+
+  if (p0 !== null && p1 !== null) {
+    let diff1 = p1 - p0;
+    if (diff1 < 0) diff1 += 1440;
+    total += Math.max(0, diff1);
+  }
+
+  if (p2 !== null && p3 !== null) {
+    let diff2 = p3 - p2;
+    if (diff2 < 0) diff2 += 1440;
+    total += Math.max(0, diff2);
+  }
+
+  return total;
+}
+
+function calculateLunchExcessMinutes(emp, punches) {
+  const p1 = timeToMinutes(punches[1]);
+  const p2 = timeToMinutes(punches[2]);
+  if (p1 === null || p2 === null) return 0;
+
+  let actualLunch = p2 - p1;
+  if (actualLunch < 0) actualLunch += 1440;
+
+  const allowedLunch = getLunchAllowanceMinutes(emp);
+  return Math.max(0, actualLunch - allowedLunch);
+}
+
+function getDaySituation(emp, dateStr, punches, hasRecord, justification = '') {
+  const isDayOff = Array.isArray(emp.daysOff) && emp.daysOff.includes(getDayOfWeekFromDateStr(dateStr));
+  const holiday = getHolidayForDate(dateStr);
+  const hasAnyPunch = Array.isArray(punches) && punches.some(p => Boolean(p));
+  const isFutureDate = dateStr > getTodayStr();
+
+  if (holiday) {
+    return hasAnyPunch ? 'Feriado Trabalhado' : 'Feriado Não Trabalhado';
+  }
+  if (isDayOff) {
+    return hasAnyPunch ? 'Folga Trabalhada' : 'Folga';
+  }
+  if (hasAnyPunch) {
+    return 'Trabalhado';
+  }
+  if (justification && justification.trim()) {
+    return 'Falta Justificada';
+  }
+  if (isFutureDate) {
+    return 'Em Branco';
+  }
+  return 'Falta Injustificada';
+}
+
+function calculateDayMetrics(emp, dateStr, punches, hasRecord = false, justification = '') {
+  const safePunches = Array.isArray(punches) ? punches : ['', '', '', ''];
+  const workedMins = calculateWorkedMinutesFromPunches(safePunches);
+  const lunchBankDeductionMins = calculateLunchExcessMinutes(emp, safePunches);
+  const dayInfo = classifyDay(dateStr);
+  const isDayOff = Array.isArray(emp.daysOff) && emp.daysOff.includes(getDayOfWeekFromDateStr(dateStr));
+  const expectedMins = isDayOff ? 0 : getExpectedWorkMinutes(emp);
+  const tol = Number(db.otRules.toleranceMin || 0);
+  const situation = getDaySituation(emp, dateStr, safePunches, hasRecord, justification);
+  const isUnjustifiedAbsence = situation === 'Falta Injustificada';
+
+  let rawOtMins = 0;
+  if (dayInfo.type === 'holiday' || dayInfo.type === 'sunday') {
+    rawOtMins = workedMins > tol ? workedMins : 0;
+  } else {
+    rawOtMins = workedMins > (expectedMins + tol) ? (workedMins - expectedMins) : 0;
+  }
+
+  const otWeekdayMins = dayInfo.type === 'weekday' ? rawOtMins : 0;
+  const otSundayMins = dayInfo.type === 'sunday' ? rawOtMins : 0;
+  const otHolidayMins = dayInfo.type === 'holiday' ? rawOtMins : 0;
+
+  return {
+    workedMins,
+    expectedMins,
+    isDayOff,
+    dayType: dayInfo.type,
+    dayLabel: dayInfo.label,
+    situation,
+    isUnjustifiedAbsence,
+    justification: (justification || '').trim(),
+    lunchBankDeductionMins,
+    otWeekdayMins,
+    otSundayMins,
+    otHolidayMins,
+    totalOtMins: otWeekdayMins + otSundayMins + otHolidayMins
+  };
+}
+
+function buildFullMonthRows(empId, monthStr) {
+  const emp = db.employees.find(e => e.id === empId);
+  if (!emp) return [];
+
+  const days = getDaysInMonth(monthStr);
+  const recMap = new Map();
+  db.records
+    .filter(r => r.employeeId === emp.id && r.date.startsWith(monthStr))
+    .forEach(r => recMap.set(r.date, r));
+
+  return days.map(dateStr => {
+    const existing = recMap.get(dateStr) || null;
+    const punches = existing ? [...(existing.punches || ['', '', '', ''])] : ['', '', '', ''];
+    const justification = existing ? (existing.justification || '') : '';
+    const m = calculateDayMetrics(emp, dateStr, punches, Boolean(existing), justification);
+    return {
+      id: existing ? existing.id : '',
+      date: dateStr,
+      punches,
+      justification,
+      hasRecord: Boolean(existing),
+      m
+    };
+  });
+}
+
+function isAdminLoggedIn() {
+  return Boolean(activeAdminEmail && isAllowedAdminEmail(activeAdminEmail));
+}
+
+function closeCornerMenu() {
+  document.getElementById('cornerPopupMenu').classList.remove('open');
+}
+
+function toggleCornerMenu(e) {
+  e.stopPropagation();
+  document.getElementById('cornerPopupMenu').classList.toggle('open');
+}
+
+function updateSessionUi() {
+  const admin = isAdminLoggedIn();
+
+  document.querySelectorAll('.admin-only-item').forEach(btn => {
+    btn.style.display = admin ? 'block' : 'none';
+  });
+
+  document.getElementById('punchDateGroup').style.display = admin ? 'flex' : 'none';
+  if (!admin) {
+    document.getElementById('punchDateInput').value = getTodayStr();
+  }
+
+  const subEl = document.getElementById('sessionStatusSub');
+  const authBox = document.getElementById('adminMenuAuthContainer');
+
+  if (admin) {
+    subEl.textContent = `Admin: ${activeAdminEmail} • apontamento_db`;
+    authBox.innerHTML = `<button class="popup-menu-item" id="btnLogoutAdmin" style="color:#f87171;">Sair Admin</button>`;
+    document.getElementById('btnLogoutAdmin').addEventListener('click', () => {
+      closeCornerMenu();
+      logoutAdmin();
+    });
+  } else {
+    subEl.textContent = `Modo Ponto • apontamento_db`;
+    authBox.innerHTML = `<button class="popup-menu-item" id="btnOpenAdminLogin" style="color:#D4AF37;">Login Admin</button>`;
+    document.getElementById('btnOpenAdminLogin').addEventListener('click', () => {
+      closeCornerMenu();
+      openAdminLoginModal();
+    });
+
+    const activeBtn = document.querySelector('#cornerPopupMenu .popup-menu-item.active');
+    if (activeBtn && activeBtn.dataset.tab !== 'ponto') {
+      switchToTab('ponto');
+    }
+  }
+
+  renderPunchTab();
+}
+
+function logoutAdmin() {
+  activeAdminEmail = '';
+  ghToken = '';
+  sessionStorage.removeItem(STORAGE_KEYS.ADMIN_EMAIL);
+  localStorage.removeItem(STORAGE_KEYS.TOKEN);
+  document.getElementById('ghTokenInput').value = '';
+  document.getElementById('appShell').style.display = 'none';
+  document.getElementById('tokenGateScreen').style.display = 'block';
+  updateSessionUi();
+  showToast('Sessão encerrada e token removido');
+}
+
+function openAdminLoginModal() {
+  Swal.fire({
+    title: 'Acesso Administrativo',
+    html: `
+      <div style="text-align:left; display:grid; gap:8px;">
+        <label style="font-size:12px;color:#a1a1aa;">E-mail Admin</label>
+        <input id="swal-adm-email" type="email" class="swal2-input" style="margin:0;width:100%;" placeholder="admin@empresa.com">
+        <label style="font-size:12px;color:#a1a1aa;">Senha</label>
+        <input id="swal-adm-pass" type="password" class="swal2-input" style="margin:0;width:100%;" placeholder="Digite sua senha">
+      </div>
+    `,
+    showCancelButton: true,
+    confirmButtonText: 'Entrar',
+    cancelButtonText: 'Cancelar',
+    confirmButtonColor: '#D4AF37',
+    customClass: { popup: 'dark-gold-popup' },
+    preConfirm: () => {
+      const email = (document.getElementById('swal-adm-email').value || '').trim();
+      const pass = document.getElementById('swal-adm-pass').value || '';
+      const norm = email.toLowerCase();
+      if (!isAllowedAdminEmail(norm)) {
+        Swal.showValidationMessage('E-mail administrativo não autorizado');
+        return false;
+      }
+      if (!pass || pass.length < 4) {
+        Swal.showValidationMessage('Informe uma senha com ao menos 4 caracteres');
+        return false;
+      }
+      return { email, norm, pass };
+    }
+  }).then(async res => {
+    if (!res.isConfirmed || !res.value) return;
+    const { email, norm, pass } = res.value;
+    const inputHash = await hashPassword(pass);
+
+    if (!db.admins[norm]) {
+      db.admins[norm] = {
+        email,
+        passwordHash: inputHash,
+        createdAt: new Date().toISOString()
+      };
+      await persistDatabaseToGithub(false);
+      activeAdminEmail = email;
+      sessionStorage.setItem(STORAGE_KEYS.ADMIN_EMAIL, email);
+      updateSessionUi();
+      showToast('Senha administrativa criada e acesso liberado');
+      return;
+    }
+
+    if (db.admins[norm].passwordHash !== inputHash) {
+      Swal.fire({
+        title: 'Senha incorreta',
+        text: 'A senha informada não confere para este administrador.',
+        icon: 'error',
+        confirmButtonColor: '#D4AF37',
+        customClass: { popup: 'dark-gold-popup' }
+      });
+      return;
+    }
+
+    activeAdminEmail = email;
+    sessionStorage.setItem(STORAGE_KEYS.ADMIN_EMAIL, email);
+    updateSessionUi();
+    showToast(`Bem-vindo, ${email}`);
+  });
+}
+
+function updateLiveClock() {
+  const now = new Date();
+  const timeStr = now.toLocaleTimeString('pt-BR', { hour12: false });
+  const dateStr = now.toLocaleDateString('pt-BR', {
+    weekday: 'long',
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric'
+  });
+  document.getElementById('liveTime').textContent = timeStr;
+  document.getElementById('liveDate').textContent = dateStr;
+}
+
+function populateEmployeeSelects() {
+  const selects = [
+    document.getElementById('punchEmployeeSelect'),
+    document.getElementById('adminEmpSelect'),
+    document.getElementById('closeEmpSelect')
+  ];
+
+  selects.forEach(sel => {
+    const prevVal = sel.value;
+    sel.innerHTML = '';
+    if (db.employees.length === 0) {
+      const opt = document.createElement('option');
+      opt.value = '';
+      opt.textContent = 'Nenhum funcionário cadastrado';
+      sel.appendChild(opt);
+      return;
+    }
+
+    db.employees.forEach(emp => {
+      const opt = document.createElement('option');
+      opt.value = emp.id;
+      opt.textContent = `${emp.name} — ${emp.role}`;
+      sel.appendChild(opt);
+    });
+
+    if (prevVal && db.employees.some(e => e.id === prevVal)) {
+      sel.value = prevVal;
+    } else {
+      sel.value = db.employees[0].id;
+    }
+  });
+}
+
+function getOrCreateRecord(empId, dateStr) {
+  let rec = db.records.find(r => r.employeeId === empId && r.date === dateStr);
+  if (!rec) {
+    rec = {
+      id: `rec-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      employeeId: empId,
+      date: dateStr,
+      punches: ['', '', '', ''],
+      justification: ''
+    };
+  }
+  return rec;
+}
+
+function getNextPunchIndex(punches) {
+  for (let i = 0; i < 4; i++) {
+    if (!punches[i]) return i;
+  }
+  return -1;
+}
+
+function renderPunchTab() {
+  populateEmployeeSelects();
+  const admin = isAdminLoggedIn();
+  const dateInput = document.getElementById('punchDateInput');
+  const dateStr = admin ? (dateInput.value || getTodayStr()) : getTodayStr();
+  if (!admin) dateInput.value = dateStr;
+
+  const empId = document.getElementById('punchEmployeeSelect').value;
+  const emp = db.employees.find(e => e.id === empId);
+
+  const dayInfo = classifyDay(dateStr);
+  const badge = document.getElementById('todayTypeBadge');
+  badge.textContent = dayInfo.label;
+  badge.className = 'badge ' + (
+    dayInfo.type === 'holiday' ? 'badge-danger' :
+    dayInfo.type === 'sunday' ? 'badge-info' : 'badge-gold'
+  );
+
+  const btnPunch = document.getElementById('btnPunchAction');
+
+  if (!emp) {
+    document.getElementById('employeeScheduleInfo').textContent =
+      'Nenhum funcionário cadastrado no banco. Entre como Administrador para cadastrar um funcionário.';
+    for (let i = 0; i < 4; i++) {
+      document.getElementById(`stepBox${i}`).classList.remove('done', 'current');
+      document.getElementById(`stepTime${i}`).textContent = '--:--';
+    }
+    btnPunch.textContent = 'Sem Funcionários Cadastrados';
+    btnPunch.disabled = true;
+    btnPunch.classList.remove('btn-gold');
+    btnPunch.classList.add('btn-dark');
+    return;
+  }
+
+  const folgasTxt = (emp.daysOff || []).map(d => WEEKDAY_NAMES[d]).join(', ') || 'Nenhuma';
+  const lunchHrs = Number(emp.lunchAllowanceHours ?? 1);
+  document.getElementById('employeeScheduleInfo').innerHTML =
+    `<strong>${emp.name}</strong> (${emp.role}) • Expediente: <strong>${emp.entry}</strong> às <strong>${emp.exit}</strong> • Direito Almoço: <strong>${lunchHrs}h</strong> • Folgas: <strong>${folgasTxt}</strong>`;
+
+  const rec = getOrCreateRecord(emp.id, dateStr);
+  const nextIdx = getNextPunchIndex(rec.punches);
+  const stepNames = ['1ª Batida (Manhã)', '2ª Batida (Saída Almoço)', '3ª Batida (Retorno Almoço)', '4ª Batida (Fim Expediente)'];
+
+  for (let i = 0; i < 4; i++) {
+    const box = document.getElementById(`stepBox${i}`);
+    const timeEl = document.getElementById(`stepTime${i}`);
+    timeEl.textContent = rec.punches[i] || '--:--';
+    box.classList.remove('done', 'current');
+    if (rec.punches[i]) {
+      box.classList.add('done');
+    } else if (i === nextIdx) {
+      box.classList.add('current');
+    }
+  }
+
+  if (nextIdx === -1) {
+    btnPunch.textContent = 'Todas as 4 Batidas Registradas';
+    btnPunch.disabled = true;
+    btnPunch.classList.remove('btn-gold');
+    btnPunch.classList.add('btn-dark');
+  } else {
+    btnPunch.textContent = `Registrar ${stepNames[nextIdx]}`;
+    btnPunch.disabled = false;
+    btnPunch.classList.remove('btn-dark');
+    btnPunch.classList.add('btn-gold');
+  }
+}
+
+async function handlePunchAction() {
+  const empId = document.getElementById('punchEmployeeSelect').value;
+  const admin = isAdminLoggedIn();
+  const dateStr = admin
+    ? (document.getElementById('punchDateInput').value || getTodayStr())
+    : getTodayStr();
+  const emp = db.employees.find(e => e.id === empId);
+  if (!emp) return;
+
+  let rec = db.records.find(r => r.employeeId === empId && r.date === dateStr);
+  if (!rec) {
+    rec = {
+      id: `rec-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      employeeId: empId,
+      date: dateStr,
+      punches: ['', '', '', ''],
+      justification: ''
+    };
+    db.records.push(rec);
+  }
+
+  const nextIdx = getNextPunchIndex(rec.punches);
+  if (nextIdx === -1) return;
+
+  const nowTime = getCurrentTimeHHMM();
+  rec.punches[nextIdx] = nowTime;
+  renderPunchTab();
+  await persistDatabaseToGithub(false);
+
+  const labels = ['1ª Batida (Manhã)', '2ª Batida (Saída Almoço)', '3ª Batida (Retorno Almoço)', '4ª Batida (Fim de Expediente)'];
+  showToast(`${labels[nextIdx]} registrada às ${nowTime} para ${emp.name}`);
+}
+
+function resetEmployeeForm() {
+  document.getElementById('empId').value = '';
+  document.getElementById('empName').value = '';
+  document.getElementById('empRole').value = '';
+  document.getElementById('empSalary').value = '';
+  document.getElementById('empEntry').value = '08:00';
+  document.getElementById('empExit').value = '17:00';
+  document.getElementById('empLunchAllowanceHours').value = '1';
+  document.getElementById('empMonthlyHours').value = '220';
+  document.querySelectorAll('#daysOffSelector .day-chip').forEach(chip => {
+    chip.classList.toggle('selected', chip.dataset.day === '6');
+  });
+  document.getElementById('empFormTitle').textContent = 'Cadastrar Funcionário';
+  document.getElementById('btnSaveEmp').textContent = 'Salvar Funcionário';
+  document.getElementById('btnCancelEmpEdit').style.display = 'none';
+}
+
+function getSelectedDaysOff() {
+  const days = [];
+  document.querySelectorAll('#daysOffSelector .day-chip.selected').forEach(chip => {
+    days.push(Number(chip.dataset.day));
+  });
+  return days;
+}
+
+async function handleEmployeeSubmit(e) {
+  e.preventDefault();
+  const idVal = document.getElementById('empId').value;
+  const empData = {
+    id: idVal || `emp-${Date.now()}`,
+    name: document.getElementById('empName').value.trim(),
+    role: document.getElementById('empRole').value.trim(),
+    salary: parseFloat(document.getElementById('empSalary').value) || 0,
+    entry: document.getElementById('empEntry').value,
+    exit: document.getElementById('empExit').value,
+    lunchAllowanceHours: parseFloat(document.getElementById('empLunchAllowanceHours').value) || 0,
+    monthlyHours: parseInt(document.getElementById('empMonthlyHours').value, 10) || 220,
+    daysOff: getSelectedDaysOff()
+  };
+
+  if (!empData.name || !empData.role) return;
+
+  if (idVal) {
+    const idx = db.employees.findIndex(item => item.id === idVal);
+    if (idx !== -1) db.employees[idx] = empData;
+  } else {
+    db.employees.push(empData);
+  }
+
+  resetEmployeeForm();
+  renderEmployeesTab();
+  renderPunchTab();
+  await persistDatabaseToGithub(false);
+}
+
+function editEmployee(id) {
+  const emp = db.employees.find(e => e.id === id);
+  if (!emp) return;
+
+  document.getElementById('empId').value = emp.id;
+  document.getElementById('empName').value = emp.name;
+  document.getElementById('empRole').value = emp.role;
+  document.getElementById('empSalary').value = emp.salary;
+  document.getElementById('empEntry').value = emp.entry;
+  document.getElementById('empExit').value = emp.exit;
+  document.getElementById('empLunchAllowanceHours').value = emp.lunchAllowanceHours ?? 1;
+  document.getElementById('empMonthlyHours').value = emp.monthlyHours || 220;
+
+  const offSet = new Set(emp.daysOff || []);
+  document.querySelectorAll('#daysOffSelector .day-chip').forEach(chip => {
+    chip.classList.toggle('selected', offSet.has(Number(chip.dataset.day)));
+  });
+
+  document.getElementById('empFormTitle').textContent = 'Editar Funcionário';
+  document.getElementById('btnSaveEmp').textContent = 'Atualizar Funcionário';
+  document.getElementById('btnCancelEmpEdit').style.display = 'inline-flex';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function deleteEmployee(id) {
+  Swal.fire({
+    title: 'Remover funcionário?',
+    text: 'Os registros de ponto vinculados também serão removidos.',
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonText: 'Sim, remover',
+    cancelButtonText: 'Cancelar',
+    confirmButtonColor: '#D4AF37',
+    customClass: { popup: 'dark-gold-popup' }
+  }).then(async res => {
+    if (res.isConfirmed) {
+      db.employees = db.employees.filter(e => e.id !== id);
+      db.records = db.records.filter(r => r.employeeId !== id);
+      renderEmployeesTab();
+      renderPunchTab();
+      await persistDatabaseToGithub(false);
+    }
+  });
+}
+
+function renderEmployeesTab() {
+  const tbody = document.getElementById('employeesTableBody');
+  if (db.employees.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="7">Nenhum funcionário cadastrado. Use o formulário acima para criar o primeiro.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = db.employees.map(emp => {
+    const folgas = (emp.daysOff || []).map(d => WEEKDAY_NAMES[d]).join(', ') || 'Sem folga';
+    const lunchHrs = Number(emp.lunchAllowanceHours ?? 1);
+    return `
+      <tr>
+        <td><strong>${emp.name}</strong></td>
+        <td>${emp.role}</td>
+        <td>${emp.entry} - ${emp.exit}</td>
+        <td><span class="badge badge-gold">${lunchHrs}h</span></td>
+        <td>${folgas}</td>
+        <td>${formatCurrency(emp.salary)}</td>
+        <td>
+          <button class="btn btn-dark btn-sm" onclick="editEmployee('${emp.id}')">Editar</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteEmployee('${emp.id}')">Excluir</button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function renderRulesTab() {
+  document.getElementById('otWeekdayPct').value = db.otRules.weekdayPct;
+  document.getElementById('otSundayPct').value = db.otRules.sundayPct;
+  document.getElementById('otHolidayPct').value = db.otRules.holidayPct;
+  document.getElementById('otToleranceMin').value = db.otRules.toleranceMin;
+
+  const tbody = document.getElementById('holidaysTableBody');
+  const sorted = [...db.holidays].sort((a, b) => a.date.localeCompare(b.date));
+
+  if (sorted.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="3">Nenhum feriado apontado.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = sorted.map(h => `
+    <tr>
+      <td><strong>${formatDateBR(h.date)}</strong></td>
+      <td>${h.name}</td>
+      <td>
+        <button class="btn btn-danger btn-sm" onclick="removeHoliday('${h.date}')">Remover</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+async function handleOtConfigSubmit(e) {
+  e.preventDefault();
+  db.otRules = {
+    weekdayPct: parseFloat(document.getElementById('otWeekdayPct').value) || 0,
+    sundayPct: parseFloat(document.getElementById('otSundayPct').value) || 0,
+    holidayPct: parseFloat(document.getElementById('otHolidayPct').value) || 0,
+    toleranceMin: parseInt(document.getElementById('otToleranceMin').value, 10) || 0
+  };
+  renderPunchTab();
+  await persistDatabaseToGithub(false);
+}
+
+async function handleHolidaySubmit(e) {
+  e.preventDefault();
+  const dateVal = document.getElementById('holidayDate').value;
+  const nameVal = document.getElementById('holidayName').value.trim();
+  if (!dateVal || !nameVal) return;
+
+  const existingIdx = db.holidays.findIndex(h => h.date === dateVal);
+  if (existingIdx !== -1) {
+    db.holidays[existingIdx].name = nameVal;
+  } else {
+    db.holidays.push({ date: dateVal, name: nameVal });
+  }
+  document.getElementById('holidayName').value = '';
+  renderRulesTab();
+  renderPunchTab();
+  await persistDatabaseToGithub(false);
+}
+
+async function removeHoliday(dateStr) {
+  db.holidays = db.holidays.filter(h => h.date !== dateStr);
+  renderRulesTab();
+  renderPunchTab();
+  await persistDatabaseToGithub(false);
+}
+
+function getSituationBadge(situation) {
+  if (situation.includes('Falta Injustificada')) return `<span class="badge badge-danger">${situation}</span>`;
+  if (situation.includes('Feriado Trabalhado')) return `<span class="badge badge-danger">${situation}</span>`;
+  if (situation.includes('Feriado')) return `<span class="badge badge-info">${situation}</span>`;
+  if (situation.includes('Folga Trabalhada')) return `<span class="badge badge-gold">${situation}</span>`;
+  if (situation.includes('Folga')) return `<span class="badge badge-muted">${situation}</span>`;
+  if (situation.includes('Justificada')) return `<span class="badge badge-warn">${situation}</span>`;
+  return `<span class="badge badge-success">${situation}</span>`;
+}
+
+function getPdfSituationText(m) {
+  if (m.isUnjustifiedAbsence) {
+    return `${m.situation} — Desconto`;
+  }
+  if (m.justification) {
+    return `${m.situation} (${m.justification})`;
+  }
+  return m.situation;
+}
+
+function renderAdminSheetTab() {
+  populateEmployeeSelects();
+  const monthInput = document.getElementById('adminMonthInput');
+  if (!monthInput.value) monthInput.value = getCurrentMonthStr();
+
+  const empId = document.getElementById('adminEmpSelect').value;
+  const monthStr = monthInput.value;
+  const emp = db.employees.find(e => e.id === empId);
+  const tbody = document.getElementById('adminSheetTableBody');
+
+  if (!emp) {
+    tbody.innerHTML = '<tr><td colspan="13">Nenhum funcionário cadastrado.</td></tr>';
+    return;
+  }
+
+  const monthRows = buildFullMonthRows(emp.id, monthStr);
+
+  tbody.innerHTML = monthRows.map(item => {
+    const { date, punches, justification, hasRecord, m } = item;
+    const justNote = justification
+      ? `<div style="font-size:11px;color:#fbbf24;margin-top:2px;">Motivo: ${justification}</div>`
+      : '';
+    return `
+      <tr>
+        <td><strong>${formatDateBR(date)}</strong></td>
+        <td><span class="badge badge-gold">${m.dayLabel}</span></td>
+        <td>${getSituationBadge(m.situation)}${justNote}</td>
+        <td>${punches[0] || '--:--'}</td>
+        <td>${punches[1] || '--:--'}</td>
+        <td>${punches[2] || '--:--'}</td>
+        <td>${punches[3] || '--:--'}</td>
+        <td><strong>${formatHoursHM(m.workedMins)}</strong></td>
+        <td>${m.lunchBankDeductionMins > 0 ? `<span class="badge badge-danger">-${formatHoursHM(m.lunchBankDeductionMins)}</span>` : '00h00m'}</td>
+        <td>${formatHoursHM(m.otWeekdayMins)}</td>
+        <td>${formatHoursHM(m.otSundayMins)}</td>
+        <td>${formatHoursHM(m.otHolidayMins)}</td>
+        <td>
+          <button class="btn btn-dark btn-sm" onclick="openEditDateModal('${date}')">${hasRecord ? 'Editar' : 'Lançar'}</button>
+          <button class="btn btn-outline btn-sm" onclick="openJustifyModal('${date}')">Justificar</button>
+          ${hasRecord ? `<button class="btn btn-danger btn-sm" onclick="deleteRecord('${item.id}')">Limpar</button>` : ''}
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function openJustifyModal(dateStr) {
+  const empId = document.getElementById('adminEmpSelect').value;
+  const emp = db.employees.find(e => e.id === empId);
+  if (!emp) return;
+
+  const existing = db.records.find(r => r.employeeId === emp.id && r.date === dateStr);
+  const currentJust = existing ? (existing.justification || '') : '';
+
+  Swal.fire({
+    title: `Justificar • ${formatDateBR(dateStr)}`,
+    html: `
+      <div style="text-align:left; display:grid; gap:8px;">
+        <label style="font-size:12px;color:#a1a1aa;">Funcionário: ${emp.name}</label>
+        <label for="swal-just-text" style="font-size:12px;color:#a1a1aa;">Motivo / Atestado / Observação (deixe vazio para remover)</label>
+        <input id="swal-just-text" type="text" class="swal2-input" style="margin:0;width:100%;" placeholder="Ex: Atestado médico, folga compensada..." value="${currentJust.replace(/"/g, '&quot;')}">
+      </div>
+    `,
+    showCancelButton: true,
+    confirmButtonText: 'Salvar Justificativa',
+    cancelButtonText: 'Cancelar',
+    confirmButtonColor: '#D4AF37',
+    customClass: { popup: 'dark-gold-popup' },
+    preConfirm: () => (document.getElementById('swal-just-text').value || '').trim()
+  }).then(async res => {
+    if (!res.isConfirmed) return;
+    const text = res.value;
+
+    if (existing) {
+      existing.justification = text;
+    } else if (text) {
+      db.records.push({
+        id: `rec-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        employeeId: emp.id,
+        date: dateStr,
+        punches: ['', '', '', ''],
+        justification: text
+      });
+    }
+
+    renderAdminSheetTab();
+    renderPunchTab();
+    renderClosingTab();
+    await persistDatabaseToGithub(false);
+    showToast(text ? 'Justificativa salva no GitHub' : 'Justificativa removida');
+  });
+}
+
+function openEditDateModal(dateStr) {
+  const empId = document.getElementById('adminEmpSelect').value;
+  const emp = db.employees.find(e => e.id === empId);
+  if (!emp) return;
+
+  const existing = db.records.find(r => r.employeeId === emp.id && r.date === dateStr);
+  const punches = existing ? existing.punches : ['', '', '', ''];
+  const currentJust = existing ? (existing.justification || '') : '';
+
+  Swal.fire({
+    title: `Folha • ${formatDateBR(dateStr)}`,
+    html: `
+      <div style="text-align:left; display:grid; gap:8px;">
+        <label style="font-size:12px;color:#a1a1aa;">1ª Batida (Manhã)</label>
+        <input id="swal-p0" type="time" class="swal2-input" style="margin:0;width:100%;" value="${punches[0] || ''}">
+        <label style="font-size:12px;color:#a1a1aa;">2ª Batida (Saída Almoço)</label>
+        <input id="swal-p1" type="time" class="swal2-input" style="margin:0;width:100%;" value="${punches[1] || ''}">
+        <label style="font-size:12px;color:#a1a1aa;">3ª Batida (Retorno Almoço)</label>
+        <input id="swal-p2" type="time" class="swal2-input" style="margin:0;width:100%;" value="${punches[2] || ''}">
+        <label style="font-size:12px;color:#a1a1aa;">4ª Batida (Fim Expediente)</label>
+        <input id="swal-p3" type="time" class="swal2-input" style="margin:0;width:100%;" value="${punches[3] || ''}">
+        <label style="font-size:12px;color:#a1a1aa;">Justificativa / Observação</label>
+        <input id="swal-p-just" type="text" class="swal2-input" style="margin:0;width:100%;" placeholder="Opcional..." value="${currentJust.replace(/"/g, '&quot;')}">
+      </div>
+    `,
+    showCancelButton: true,
+    confirmButtonText: 'Salvar Dia',
+    cancelButtonText: 'Cancelar',
+    confirmButtonColor: '#D4AF37',
+    customClass: { popup: 'dark-gold-popup' },
+    preConfirm: () => ({
+      punches: [
+        document.getElementById('swal-p0').value,
+        document.getElementById('swal-p1').value,
+        document.getElementById('swal-p2').value,
+        document.getElementById('swal-p3').value
+      ],
+      justification: (document.getElementById('swal-p-just').value || '').trim()
+    })
+  }).then(async result => {
+    if (result.isConfirmed && result.value) {
+      const { punches: nextPunches, justification } = result.value;
+      if (existing) {
+        existing.punches = nextPunches;
+        existing.justification = justification;
+      } else {
+        db.records.push({
+          id: `rec-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          employeeId: emp.id,
+          date: dateStr,
+          punches: nextPunches,
+          justification
+        });
+      }
+      renderAdminSheetTab();
+      renderPunchTab();
+      renderClosingTab();
+      await persistDatabaseToGithub(false);
+    }
+  });
+}
+
+function openAddManualDayModal() {
+  const empId = document.getElementById('adminEmpSelect').value;
+  const monthVal = document.getElementById('adminMonthInput').value || getCurrentMonthStr();
+  const emp = db.employees.find(e => e.id === empId);
+  if (!emp) return;
+
+  const defaultDate = `${monthVal}-01`;
+
+  Swal.fire({
+    title: `Lançar / Editar Dia • ${emp.name}`,
+    html: `
+      <div style="text-align:left; display:grid; gap:8px;">
+        <label style="font-size:12px;color:#a1a1aa;">Data</label>
+        <input id="swal-m-date" type="date" class="swal2-input" style="margin:0;width:100%;" value="${defaultDate}">
+        <label style="font-size:12px;color:#a1a1aa;">1ª Batida (Manhã)</label>
+        <input id="swal-m-p0" type="time" class="swal2-input" style="margin:0;width:100%;" value="${emp.entry}">
+        <label style="font-size:12px;color:#a1a1aa;">2ª Batida (Saída Almoço)</label>
+        <input id="swal-m-p1" type="time" class="swal2-input" style="margin:0;width:100%;" value="12:00">
+        <label style="font-size:12px;color:#a1a1aa;">3ª Batida (Retorno Almoço)</label>
+        <input id="swal-m-p2" type="time" class="swal2-input" style="margin:0;width:100%;" value="13:00">
+        <label style="font-size:12px;color:#a1a1aa;">4ª Batida (Fim Expediente)</label>
+        <input id="swal-m-p3" type="time" class="swal2-input" style="margin:0;width:100%;" value="${emp.exit}">
+        <label style="font-size:12px;color:#a1a1aa;">Justificativa / Observação</label>
+        <input id="swal-m-just" type="text" class="swal2-input" style="margin:0;width:100%;" placeholder="Opcional...">
+      </div>
+    `,
+    showCancelButton: true,
+    confirmButtonText: 'Salvar Dia',
+    cancelButtonText: 'Cancelar',
+    confirmButtonColor: '#D4AF37',
+    customClass: { popup: 'dark-gold-popup' },
+    preConfirm: () => {
+      const dt = document.getElementById('swal-m-date').value;
+      if (!dt) {
+        Swal.showValidationMessage('Informe uma data válida');
+        return false;
+      }
+      return {
+        date: dt,
+        punches: [
+          document.getElementById('swal-m-p0').value,
+          document.getElementById('swal-m-p1').value,
+          document.getElementById('swal-m-p2').value,
+          document.getElementById('swal-m-p3').value
+        ],
+        justification: (document.getElementById('swal-m-just').value || '').trim()
+      };
+    }
+  }).then(async res => {
+    if (res.isConfirmed && res.value) {
+      const { date, punches, justification } = res.value;
+      const existing = db.records.find(r => r.employeeId === emp.id && r.date === date);
+      if (existing) {
+        existing.punches = punches;
+        existing.justification = justification;
+      } else {
+        db.records.push({
+          id: `rec-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          employeeId: emp.id,
+          date,
+          punches,
+          justification
+        });
+      }
+      renderAdminSheetTab();
+      renderPunchTab();
+      renderClosingTab();
+      await persistDatabaseToGithub(false);
+    }
+  });
+}
+
+async function deleteRecord(recordId) {
+  db.records = db.records.filter(r => r.id !== recordId);
+  renderAdminSheetTab();
+  renderPunchTab();
+  renderClosingTab();
+  await persistDatabaseToGithub(false);
+}
+
+function getClosingData(empId, monthStr) {
+  const emp = db.employees.find(e => e.id === empId);
+  if (!emp) return null;
+
+  const rows = buildFullMonthRows(emp.id, monthStr);
+
+  let totalWorkedMins = 0;
+  let totalLunchDeductionMins = 0;
+  let totalOtWeekdayMins = 0;
+  let totalOtSundayMins = 0;
+  let totalOtHolidayMins = 0;
+  let workedDaysCount = 0;
+  let unjustifiedAbsencesCount = 0;
+  let justifiedAbsencesCount = 0;
+
+  rows.forEach(({ m }) => {
+    totalWorkedMins += m.workedMins;
+    totalLunchDeductionMins += m.lunchBankDeductionMins;
+    totalOtWeekdayMins += m.otWeekdayMins;
+    totalOtSundayMins += m.otSundayMins;
+    totalOtHolidayMins += m.otHolidayMins;
+    if (m.workedMins > 0) workedDaysCount += 1;
+    if (m.isUnjustifiedAbsence) unjustifiedAbsencesCount += 1;
+    if (m.justification) justifiedAbsencesCount += 1;
+  });
+
+  const hourlyRate = (emp.salary || 0) / (emp.monthlyHours || 220);
+
+  const weekdayVal = minutesToHoursDecimal(totalOtWeekdayMins) * hourlyRate * (1 + (db.otRules.weekdayPct / 100));
+  const sundayVal = minutesToHoursDecimal(totalOtSundayMins) * hourlyRate * (1 + (db.otRules.sundayPct / 100));
+  const holidayVal = minutesToHoursDecimal(totalOtHolidayMins) * hourlyRate * (1 + (db.otRules.holidayPct / 100));
+
+  const totalOtMins = totalOtWeekdayMins + totalOtSundayMins + totalOtHolidayMins;
+  const totalOtValue = weekdayVal + sundayVal + holidayVal;
+
+  return {
+    emp,
+    monthStr,
+    rows,
+    workedDaysCount,
+    unjustifiedAbsencesCount,
+    justifiedAbsencesCount,
+    hasUnjustifiedAbsence: unjustifiedAbsencesCount > 0,
+    totalWorkedMins,
+    totalLunchDeductionMins,
+    totalOtWeekdayMins,
+    totalOtSundayMins,
+    totalOtHolidayMins,
+    totalOtMins,
+    weekdayVal,
+    sundayVal,
+    holidayVal,
+    totalOtValue,
+    grossTotal: (emp.salary || 0) + totalOtValue
+  };
+}
+
+function renderClosingTab() {
+  populateEmployeeSelects();
+  const monthInput = document.getElementById('closeMonthInput');
+  if (!monthInput.value) monthInput.value = getCurrentMonthStr();
+
+  const empId = document.getElementById('closeEmpSelect').value;
+  const monthStr = monthInput.value;
+  const data = getClosingData(empId, monthStr);
+
+  if (!data) {
+    document.getElementById('closingEmployeeBanner').textContent = 'Nenhum funcionário cadastrado.';
+    document.getElementById('closingStatsGrid').innerHTML = '';
+    document.getElementById('closingOtBreakdownBody').innerHTML = '';
+    document.getElementById('closingRecordsTableBody').innerHTML = '<tr><td colspan="12">Sem registros.</td></tr>';
+    return;
+  }
+
+  document.getElementById('closingEmployeeBanner').innerHTML =
+    `<strong>${data.emp.name}</strong> • Função: <strong>${data.emp.role}</strong> • Salário Base: <strong>${formatCurrency(data.emp.salary)}</strong> • Direito Almoço: <strong>${Number(data.emp.lunchAllowanceHours ?? 1)}h</strong> • Faltas Injust.: <strong>${data.unjustifiedAbsencesCount}</strong> • Competência: <strong>${monthStr}</strong>`;
+
+  const grossClass = data.hasUnjustifiedAbsence ? 'stat-value alert-danger' : 'stat-value';
+  const grossSub = data.hasUnjustifiedAbsence
+    ? `Há ${data.unjustifiedAbsencesCount} falta(s) injustificada(s) (desconto apontado no PDF)`
+    : `Salário + ${formatCurrency(data.totalOtValue)} HE`;
+
+  document.getElementById('closingStatsGrid').innerHTML = `
+    <div class="stat-card">
+      <div class="stat-label">Total Trabalhado</div>
+      <div class="stat-value">${formatHoursHM(data.totalWorkedMins)}</div>
+      <div class="stat-sub">${data.workedDaysCount} dia(s) trabalhado(s) no mês</div>
     </div>
-</div>
-
-        <!-- ========================= -->
-        <!-- ABA PONTO -->
-        <!-- ========================= -->
-
- <section id="aba-ponto" class="aba">
-
-
-
-          <div class="card">
-    <h2>Adicionar Funcionário</h2>
-
-    <label>Nome</label>
-    <input type="text" id="nomeFuncionario">
-
-    <label>Função</label>
-    <input type="text" id="funcaoFuncionario">
-
-    <div style="display: flex; gap: 10px;">
-        <div style="flex: 1;">
-            <label>Horário Entrada</label>
-            <input type="time" id="entradaFuncionario" style="width: 100%; box-sizing: border-box;">
-        </div>
-        <div style="flex: 1;">
-            <label>Horário Saída</label>
-            <input type="time" id="saidaFuncionario" style="width: 100%; box-sizing: border-box;">
-        </div>
+    <div class="stat-card">
+      <div class="stat-label">Desc. Almoço (Banco Horas)</div>
+      <div class="stat-value">-${formatHoursHM(data.totalLunchDeductionMins)}</div>
+      <div class="stat-sub">Excesso sobre direito almoço</div>
     </div>
-
-    <div style="display: flex; gap: 10px; margin-bottom: 15px;">
-        <div style="flex: 1;">
-            <label>Alojado</label>
-            <select id="alojamentoFuncionario" style="width: 100%;">
-                <option value="Não">Não</option>
-                <option value="Sim">Sim</option>
-            </select>
-        </div>
-        <div style="flex: 1;">
-            <label>VR</label>
-            <select id="vrFuncionario" style="width: 100%;">
-                <option value="Não">Não</option>
-                <option value="Sim">Sim</option>
-            </select>
-        </div>
-        <div style="flex: 1;">
-            <label>VT</label>
-            <input
-                type="number"
-                id="vtFuncionario"
-                step="0.01"
-                min="0"
-                placeholder="Valor (R$)"
-                style="width: 100%; box-sizing: border-box;"
-            >
-        </div>
+    <div class="stat-card">
+      <div class="stat-label">Total Horas Extras</div>
+      <div class="stat-value">${formatHoursHM(data.totalOtMins)}</div>
+      <div class="stat-sub">Útil + Dom + Fer</div>
     </div>
-
-    <button onclick="salvarFuncionario()">
-        Salvar Funcionário
-    </button>
-</div>
-
-
-
-
-
-            <div class="card">
-
-
-
-                <input
-
-                    type="text"
-
-                    id="filtroFuncionario"
-
-                    placeholder="Buscar funcionário..."
-
-                    onkeyup="filtrarFuncionarios()"
-
-                >
-
-
-
-            </div>
-
-
-
-            <div class="card">
-
-
-
-                <h2>Funcionários</h2>
-
-
-
-                <div id="indicadorAtivosLocal" style="background: #e8f8f0; padding: 14px; border-radius: 12px; margin-bottom: 15px; border-left: 5px solid #2ecc71; display: flex; justify-content: space-between; align-items: center; font-weight: bold; color: #0f5c7a;">
-
-        <span>Total de Funcionários</span>
-
-        <span id="qtdAtivosPlanilha" style="font-size: 1.25rem; color: green; background: white; padding: 2px 10px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">0</span>
-
+    <div class="stat-card">
+      <div class="stat-label">Total Bruto Estimado</div>
+      <div class="${grossClass}">${formatCurrency(data.grossTotal)}</div>
+      <div class="stat-sub">${grossSub}</div>
     </div>
+  `;
 
+  document.getElementById('closingOtBreakdownBody').innerHTML = `
+    <tr>
+      <td><strong>Hora Extra — Dia Útil</strong></td>
+      <td>+${db.otRules.weekdayPct}%</td>
+      <td><strong>${formatHoursHM(data.totalOtWeekdayMins)}</strong></td>
+      <td>${formatCurrency(data.weekdayVal)}</td>
+    </tr>
+    <tr>
+      <td><strong>Hora Extra — Domingo</strong></td>
+      <td>+${db.otRules.sundayPct}%</td>
+      <td><strong>${formatHoursHM(data.totalOtSundayMins)}</strong></td>
+      <td>${formatCurrency(data.sundayVal)}</td>
+    </tr>
+    <tr>
+      <td><strong>Hora Extra — Feriado</strong></td>
+      <td>+${db.otRules.holidayPct}%</td>
+      <td><strong>${formatHoursHM(data.totalOtHolidayMins)}</strong></td>
+      <td>${formatCurrency(data.holidayVal)}</td>
+    </tr>
+  `;
 
+  const recTbody = document.getElementById('closingRecordsTableBody');
+  if (data.rows.length === 0) {
+    recTbody.innerHTML = '<tr><td colspan="12">Sem registros para o mês selecionado.</td></tr>';
+    return;
+  }
 
-                <div id="listaFuncionarios"></div>
+  recTbody.innerHTML = data.rows.map(({ date, punches, m }) => {
+    const justNote = m.justification
+      ? `<div style="font-size:11px;color:#fbbf24;margin-top:2px;">Motivo: ${m.justification}</div>`
+      : '';
+    return `
+      <tr>
+        <td><strong>${formatDateBR(date)}</strong></td>
+        <td>${m.dayLabel}</td>
+        <td>${getSituationBadge(m.situation)}${justNote}</td>
+        <td>${punches[0] || '--:--'}</td>
+        <td>${punches[1] || '--:--'}</td>
+        <td>${punches[2] || '--:--'}</td>
+        <td>${punches[3] || '--:--'}</td>
+        <td><strong>${formatHoursHM(m.workedMins)}</strong></td>
+        <td>${m.lunchBankDeductionMins > 0 ? `<span class="badge badge-danger">-${formatHoursHM(m.lunchBankDeductionMins)}</span>` : '00h00m'}</td>
+        <td>${formatHoursHM(m.otWeekdayMins)}</td>
+        <td>${formatHoursHM(m.otSundayMins)}</td>
+        <td>${formatHoursHM(m.otHolidayMins)}</td>
+      </tr>
+    `;
+  }).join('');
+}
 
+function downloadClosingPdf() {
+  const empId = document.getElementById('closeEmpSelect').value;
+  const monthStr = document.getElementById('closeMonthInput').value || getCurrentMonthStr();
+  const data = getClosingData(empId, monthStr);
+  if (!data) return;
 
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'landscape' });
 
-            </div>
+  doc.setFontSize(15);
+  doc.text('FECHAMENTO DE FOLHA DE PONTO E HORAS EXTRAS', 14, 15);
 
+  doc.setFontSize(10);
+  doc.text(`Funcionário: ${data.emp.name} | Cargo: ${data.emp.role} | Competência: ${monthStr}`, 14, 23);
+  doc.text(`Salário Base: ${formatCurrency(data.emp.salary)} | Trabalhado: ${formatHoursHM(data.totalWorkedMins)} | Desc. Almoço (BH): -${formatHoursHM(data.totalLunchDeductionMins)} | Total HE: ${formatHoursHM(data.totalOtMins)} (${formatCurrency(data.totalOtValue)})`, 14, 29);
 
+  doc.autoTable({
+    startY: 34,
+    head: [['Categoria Hora Extra', 'Adicional', 'Quantidade', 'Valor (R$)']],
+    body: [
+      ['HE Dia Útil', `+${db.otRules.weekdayPct}%`, formatHoursHM(data.totalOtWeekdayMins), formatCurrency(data.weekdayVal)],
+      ['HE Domingo', `+${db.otRules.sundayPct}%`, formatHoursHM(data.totalOtSundayMins), formatCurrency(data.sundayVal)],
+      ['HE Feriado', `+${db.otRules.holidayPct}%`, formatHoursHM(data.totalOtHolidayMins), formatCurrency(data.holidayVal)]
+    ]
+  });
 
-            <div class="card">
-
-
-
-                <div class="topo-historico" style="display: flex; justify-content: space-between; align-items: center;">
-
-
-
-                    <div>
-
-                        <h2>Histórico de Pontos</h2>
-
-                        <p id="dataAtual">Mostrando tudo</p>
-
-                    </div>
-
-
-
-                    <div style="display: flex; gap: 5px;">
-
-                        <button
-
-                            class="btn-filtro"
-
-                            onclick="atualizarDadosDaPlanilha()"
-
-                            style="margin: 0; padding: 10px; width: auto;"
-
-                            title="Sincronizar com a planilha"
-
-                        >
-
-                            🔄
-
-                        </button>
-
-
-
-                        <button
-
-    class="btn-filtro"
-
-    onclick="abrirNovaAbaIndicadores()"
-
-    style="margin: 0; padding: 10px; width: auto;"
-
-    title="Consulta Individual de Indicadores"
-
->
-
-    🔍
-
-</button>
-
-                    </div>
-
-
-
-                </div>
-
-
-
-                <div id="historicoPontos"></div>
-
-
-
-            </div>
-
-
-
-        </section>
-
-        <!-- ========================= -->
-        <!-- ABA ARMÁRIOS -->
-        <!-- ========================= -->
-
-        <section id="aba-armarios" class="aba">
-
-            <div class="card">
-
-                <h2>Armários</h2>
-
-                <div id="gradeArmarios"></div>
-
-            </div>
-
-        </section>
-   <section id="aba-food" class="aba secao-aba secao-aba-food" style="display: none;">
-
-    <div class="food-header">
-        <h2>Lista Food (Sem VR)</h2>
-        <button class="btn-gerar-food" onclick="gerarListaFood()">🔄 Gerar Lista</button>
-    </div>
-
-    <div id="conteudoListaFood">
-        <p class="food-vazio">Clique em "Gerar Lista" para carregar os dados de hoje.</p>
-    </div>
-
-    <div id="resultadoSomaFood" class="resultado-soma-food" style="display: none;">
-        Total de Refeições: <span id="totalRefeicoes">0</span>
-    </div>
-
-</section>
-<style>
-    .aba-container {
-        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        max-width: 600px;
-        margin: 20px auto;
-        padding: 0 15px;
+  const nextY = doc.lastAutoTable.finalY + 8;
+  doc.autoTable({
+    startY: nextY,
+    head: [['Data', 'Classificação', 'Situação', '1ª Manhã', '2ª Almoço', '3ª Retorno', '4ª Saída', 'Trabalhado', 'Desc. BH', 'HE Útil', 'HE Dom.', 'HE Fer.']],
+    body: data.rows.map(({ date, punches, m }) => [
+      formatDateBR(date),
+      m.dayLabel,
+      getPdfSituationText(m),
+      punches[0] || '--:--',
+      punches[1] || '--:--',
+      punches[2] || '--:--',
+      punches[3] || '--:--',
+      formatHoursHM(m.workedMins),
+      m.lunchBankDeductionMins > 0 ? `-${formatHoursHM(m.lunchBankDeductionMins)}` : '00h00m',
+      formatHoursHM(m.otWeekdayMins),
+      formatHoursHM(m.otSundayMins),
+      formatHoursHM(m.otHolidayMins)
+    ]),
+    didParseCell: function(hookData) {
+      if (hookData.section === 'body' && hookData.column.index === 2) {
+        const rowItem = data.rows[hookData.row.index];
+        if (rowItem && rowItem.m) {
+          if (rowItem.m.isUnjustifiedAbsence) {
+            hookData.cell.styles.textColor = [220, 38, 38];
+            hookData.cell.styles.fontStyle = 'bold';
+          } else if (rowItem.m.justification) {
+            hookData.cell.styles.textColor = [217, 119, 6];
+            hookData.cell.styles.fontStyle = 'bold';
+          }
+        }
+      }
     }
+  });
 
-    .card {
-        background: #ffffff;
-        border-radius: 12px;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-        padding: 24px;
-        margin-bottom: 20px;
-        border: 1px solid #eaeaea;
+  const safeName = data.emp.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  doc.save(`folha-ponto-${safeName}-${monthStr}.pdf`);
+  showToast('PDF da folha de ponto baixado');
+}
+
+function switchToTab(targetTab) {
+  if (targetTab !== 'ponto' && !isAdminLoggedIn()) {
+    openAdminLoginModal();
+    return;
+  }
+
+  document.querySelectorAll('#cornerPopupMenu .popup-menu-item[data-tab]').forEach(b => {
+    b.classList.toggle('active', b.dataset.tab === targetTab);
+  });
+
+  document.querySelectorAll('.tab-panel').forEach(panel => {
+    panel.classList.toggle('active', panel.id === `tab-${targetTab}`);
+  });
+
+  closeCornerMenu();
+
+  if (targetTab === 'ponto') renderPunchTab();
+  if (targetTab === 'funcionarios') renderEmployeesTab();
+  if (targetTab === 'regras') renderRulesTab();
+  if (targetTab === 'folha') renderAdminSheetTab();
+  if (targetTab === 'fechamento') renderClosingTab();
+}
+
+function setupNavigation() {
+  document.getElementById('btnToggleMenu').addEventListener('click', toggleCornerMenu);
+
+  document.querySelectorAll('#cornerPopupMenu .popup-menu-item[data-tab]').forEach(btn => {
+    btn.addEventListener('click', () => switchToTab(btn.dataset.tab));
+  });
+
+  document.addEventListener('click', e => {
+    const popup = document.getElementById('cornerPopupMenu');
+    const toggleBtn = document.getElementById('btnToggleMenu');
+    if (popup.classList.contains('open') && !popup.contains(e.target) && !toggleBtn.contains(e.target)) {
+      closeCornerMenu();
     }
+  });
+}
 
-    .card h2 {
-        color: #741b47;
-        margin-top: 0;
-        margin-bottom: 6px;
-        font-size: 1.6rem;
+function initEvents() {
+  document.getElementById('tokenGateForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const tokenVal = (document.getElementById('ghTokenInput').value || '').trim();
+    if (!tokenVal) return;
+
+    try {
+      ghToken = tokenVal;
+      await fetchDatabaseFromGithub(ghToken);
+      localStorage.setItem(STORAGE_KEYS.TOKEN, ghToken);
+      enterAuthenticatedApp();
+      showToast('Conectado ao repositório apontamento_db');
+    } catch (err) {
+      ghToken = '';
+      localStorage.removeItem(STORAGE_KEYS.TOKEN);
+      Swal.fire({
+        title: 'Erro de conexão',
+        text: 'Verifique o token e o acesso ao repositório jirineu/apontamento_db.',
+        icon: 'error',
+        confirmButtonColor: '#D4AF37',
+        customClass: { popup: 'dark-gold-popup' }
+      });
     }
+  });
 
-    .card h3 {
-        color: #741b47;
-        margin-top: 0;
-        font-size: 1.5rem;
-        border-bottom: 2px solid #e6b8af;
-        padding-bottom: 10px;
+  document.getElementById('punchEmployeeSelect').addEventListener('change', renderPunchTab);
+  document.getElementById('punchDateInput').addEventListener('change', renderPunchTab);
+  document.getElementById('btnPunchAction').addEventListener('click', handlePunchAction);
+
+  document.querySelectorAll('#daysOffSelector .day-chip').forEach(chip => {
+    chip.addEventListener('click', () => chip.classList.toggle('selected'));
+  });
+  document.getElementById('employeeForm').addEventListener('submit', handleEmployeeSubmit);
+  document.getElementById('btnCancelEmpEdit').addEventListener('click', resetEmployeeForm);
+
+  document.getElementById('otConfigForm').addEventListener('submit', handleOtConfigSubmit);
+  document.getElementById('holidayForm').addEventListener('submit', handleHolidaySubmit);
+
+  document.getElementById('adminEmpSelect').addEventListener('change', renderAdminSheetTab);
+  document.getElementById('adminMonthInput').addEventListener('change', renderAdminSheetTab);
+  document.getElementById('btnAddManualDay').addEventListener('click', openAddManualDayModal);
+
+  document.getElementById('closeEmpSelect').addEventListener('change', renderClosingTab);
+  document.getElementById('closeMonthInput').addEventListener('change', renderClosingTab);
+  document.getElementById('btnDownloadPdf').addEventListener('click', downloadClosingPdf);
+}
+
+function enterAuthenticatedApp() {
+  document.getElementById('tokenGateScreen').style.display = 'none';
+  document.getElementById('appShell').style.display = 'block';
+
+  document.getElementById('punchDateInput').value = getTodayStr();
+  document.getElementById('holidayDate').value = getTodayStr();
+  document.getElementById('adminMonthInput').value = getCurrentMonthStr();
+  document.getElementById('closeMonthInput').value = getCurrentMonthStr();
+
+  updateSessionUi();
+  switchToTab('ponto');
+  renderEmployeesTab();
+  renderRulesTab();
+  renderAdminSheetTab();
+  renderClosingTab();
+}
+
+setupNavigation();
+initEvents();
+updateLiveClock();
+setInterval(updateLiveClock, 1000);
+
+(async function bootstrap() {
+  if (ghToken) {
+    try {
+      await fetchDatabaseFromGithub(ghToken);
+      enterAuthenticatedApp();
+    } catch (_) {
+      ghToken = '';
+      localStorage.removeItem(STORAGE_KEYS.TOKEN);
     }
-
-    .subtitulo {
-        color: #666;
-        margin-bottom: 20px;
-        font-size: 0.9rem;
-    }
-
-    .grupo-busca {
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-        margin-bottom: 15px;
-        position: relative;
-    }
-
-    .grupo-busca label {
-        font-weight: bold;
-        color: #741b47;
-        font-size: 0.95rem;
-    }
-
-    .input-principal {
-        padding: 12px;
-        border-radius: 8px;
-        border: 1px solid #ccc;
-        width: 100%;
-        box-sizing: border-box;
-        font-size: 1rem;
-        transition: border-color 0.2s, box-shadow 0.2s;
-    }
-
-    .input-principal:focus {
-        border-color: #741b47;
-        box-shadow: 0 0 0 3px rgba(116, 27, 71, 0.15);
-        outline: none;
-    }
-
-    .lista-sugestoes {
-        display: none;
-        position: absolute;
-        top: 100%;
-        left: 0;
-        right: 0;
-        background: white;
-        border: 1px solid #ddd;
-        border-radius: 8px;
-        max-height: 200px;
-        overflow-y: auto;
-        z-index: 1000;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-    }
-
-    .btn-principal {
-        padding: 12px 20px;
-        background-color: #741b47;
-        color: white;
-        border: none;
-        border-radius: 8px;
-        cursor: pointer;
-        font-weight: bold;
-        font-size: 1rem;
-        transition: background-color 0.2s, opacity 0.2s;
-    }
-
-    .btn-principal:hover {
-        background-color: #5c1538;
-    }
-
-    .btn-principal:disabled {
-        background-color: #a3758c;
-        cursor: not-allowed;
-    }
-
-    .feedback-msg {
-        font-weight: bold;
-        margin-top: 12px;
-        text-align: center;
-        min-height: 20px;
-    }
-
-    .info-cadastro {
-        margin-top: 15px;
-        font-size: 1rem;
-        line-height: 1.6;
-        color: #333;
-    }
-
-    .bloco-metricas {
-        margin-top: 20px;
-        padding: 16px;
-        background: #fdf6f6;
-        border-radius: 8px;
-        border-left: 5px solid #741b47;
-    }
-
-    .bloco-metricas h4 {
-        margin: 0 0 12px 0;
-        color: #741b47;
-        font-size: 1.1rem;
-        border-bottom: 1px dashed #e6b8af;
-        padding-bottom: 6px;
-    }
-
-    .metrica-linha {
-        margin: 8px 0;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        border-bottom: 1px solid rgba(0,0,0,0.03);
-        padding-bottom: 4px;
-    }
-
-    .bloco-formulario {
-        margin-top: 25px;
-        padding: 18px;
-        background: #fffdf9;
-        border-radius: 8px;
-        border: 1px solid #f1c40f;
-        border-left: 5px solid #f1c40f;
-    }
-
-    .bloco-formulario h4 {
-        margin: 0 0 14px 0;
-        color: #b7950b;
-        font-size: 1.1rem;
-    }
-
-    .form-grid {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-    }
-
-    .form-grupo label {
-        display: block;
-        font-size: 0.85rem;
-        font-weight: bold;
-        color: #555;
-        margin-bottom: 4px;
-    }
-
-    .form-control {
-        width: 100%;
-        padding: 10px;
-        border: 1px solid #ccc;
-        border-radius: 6px;
-        box-sizing: border-box;
-        font-size: 0.95rem;
-    }
-
-    .form-control:focus {
-        border-color: #f1c40f;
-        outline: none;
-    }
-</style>
-
-<section id="aba-indicadores" class="aba aba-container" style="display: none;">
-    
-    <div class="card">
-        <h2>Consulta Individual de Funcionário</h2>
-        <p class="subtitulo">Busque os indicadores cruzados com a Planilha de Backup</p>
-        
-        <div class="grupo-busca">
-            <label for="inputBuscaFuncionario">Funcionário:</label>
-            
-            <input type="text" 
-                   id="inputBuscaFuncionario" 
-                   class="input-principal"
-                   placeholder="Digite o nome ou ID..." 
-                   oninput="filtrarSugestoes()" 
-                   autocomplete="off">
-            
-            <div id="listaSugestoes" class="lista-sugestoes"></div>
-
-            <button id="btnBuscarIndicadores" class="btn-principal" onclick="buscarFuncionarioIndividual()">
-                Buscar Indicadores
-            </button>
-        </div>
-
-        <div id="mensagemFeedback" class="feedback-msg"></div>
-    </div>
-
-    <div id="cardResultadoFuncionario" class="card" style="display: none;">
-        <h3 id="viewNome">-</h3>
-        
-        <div class="info-cadastro">
-            <p><strong>ID do Funcionário:</strong> <span id="viewId">-</span></p>
-            <p><strong>Função Cadastrada:</strong> <span id="viewFuncao">-</span></p>
-            <p><strong>Recebe VR (Vale Refeição):</strong> <span id="viewVR">-</span></p>
-            <p><strong>Instalado em Alojamento:</strong> <span id="viewAlojado">-</span></p>
-            
-            <div class="bloco-metricas">
-                <h4>Métricas do Mês Vigente</h4>
-                
-                <div class="metrica-linha">
-                    <span><strong>BH (Meio de Semana):</strong></span>
-                    <span id="viewSaldo">-</span>
-                </div>
-                
-                <div class="metrica-linha">
-                    <span><strong>BH (Finais de Semana):</strong></span>
-                    <span id="viewSaldoFimSemana">-</span>
-                </div>
-                
-                <div class="metrica-linha">
-                    <span><strong>Total Horas Extras (R$):</strong></span>
-                    <span id="viewTotalHorasExtras">-</span>
-                </div>
-                
-                <div class="metrica-linha" style="border: none; margin-bottom: 0; padding-bottom: 0;">
-                    <span><strong>Faltas:</strong></span>
-                    <span id="viewFaltas" style="color: #c0392b; font-weight: bold;">-</span>
-                </div>
-            </div>
-
-            <div id="containerDinamicoServicos"></div>
-
-            <div class="bloco-historico-ponto" style="margin-top: 25px; margin-bottom: 25px; border-top: 1px dashed #bdc3c7; padding-top: 15px;">
-                <h4 style="margin-bottom: 5px; color: #2c3e50; font-size: 15px;">Espelho de Ponto (Histórico)</h4>
-                <div id="feedbackPontoMobile" style="font-size: 12px; color: #7f8c8d; margin-bottom: 10px;"></div>
-                
-                <div style="overflow-x: auto; width: 100%; background: #ffffff; border-radius: 8px; border: 1px solid #e0e0e0;">
-                    <table id="tabelaPontoMobile" style="width: 100%; min-width: 280px; border-collapse: collapse; font-size: 12px; text-align: center;">
-                        <thead>
-                            <tr style="background: #f4f6f7; color: #34495e; border-bottom: 2px solid #bdc3c7;">
-                                <th style="padding: 8px 4px; font-weight: bold;">Data</th>
-                                <th style="padding: 8px 4px; font-weight: bold; color: #27ae60;">Ent.</th>
-                                <th style="padding: 8px 4px; font-weight: bold; color: #7f8c8d;">Alm. Out</th>
-                                <th style="padding: 8px 4px; font-weight: bold; color: #7f8c8d;">Alm. In</th>
-                                <th style="padding: 8px 4px; font-weight: bold; color: #e74c3c;">Saí.</th>
-                            </tr>
-                        </thead>
-                        <tbody id="corpoPontoMobile">
-                            <tr>
-                                <td colspan="5" style="padding: 15px; color: #95a5a6;">Aguardando busca...</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-            <div class="bloco-formulario">
-                <h4>Lançar Novo Serviço para este Funcionário</h4>
-                
-                <div class="form-grid">
-                    <div class="form-grupo">
-                        <label for="inputDataServico">Data da Realização:</label>
-                        <input type="date" 
-                               id="inputDataServico" 
-                               class="form-control"
-                               maxlength="10"
-                               oninput="aplicarMascaraData(this)">
-                    </div>
-
-                    <div class="form-grupo">
-                        <label for="inputTipoServico">Tipo de Serviço:</label>
-                        <input type="text" id="inputTipoServico" class="form-control" placeholder="Ex: Instalação Elétrica QDG">
-                    </div>
-
-                    <div class="form-grupo">
-                        <label for="inputValorServico">Valor do Serviço (R$):</label>
-                        <input type="number" id="inputValorServico" step="0.01" class="form-control" placeholder="Ex: 250.00">
-                    </div>
-
-                    <button id="btnConfirmarServico" class="btn-principal" onclick="lancarNovoServicoDireto()" style="margin-top: 5px;">
-                        Confirmar e Gravar Serviço
-                    </button>
-                </div>
-            </div>
-
-        </div>
-    </div>
-</section>
-    </main>
-
-    <!-- MENU INFERIOR -->
-
-   <nav class="menu">
-
-    <button onclick="abrirAba('inicial')">
-        🏠 Início
-    </button>
-
-    <button onclick="abrirAba('estoque')">
-        Estoque
-    </button>
-
-    <button onclick="abrirAba('ponto')">
-        Ponto
-    </button>
-
-    </nav>
-
-</div>
-
-<!-- POPUP ARMÁRIO -->
-
-<div id="popupArmario" class="popup">
-
-    <div class="popup-conteudo">
-
-        <h2>Armário</h2>
-
-        <p id="infoArmario"></p>
-
-        <select id="selectFuncionario"></select>
-
-        <button onclick="vincularArmario()">
-            Salvar
-        </button>
-
-        <button onclick="fecharPopup()">
-            Fechar
-        </button>
-
-    </div>
-
-</div>
-<!-- POPUP FILTRO PONTO -->
-
-<div id="popupFiltroPonto" class="popup">
-
-    <div class="popup-conteudo">
-
-        <h2>Filtrar Data</h2>
-
-        <input
-            type="date"
-            id="filtroPonto"
-        >
-
-        <button onclick="aplicarFiltroPonto()">
-            Filtrar
-        </button>
-
-        <button onclick="limparFiltroPonto()">
-            Hoje
-        </button>
-
-        <button onclick="fecharFiltroPonto()">
-            Fechar
-        </button>
-
-    </div>
-
-</div>
-<script src="app.js"></script>
-
+  }
+})();
+</script>
 </body>
 </html>
