@@ -378,153 +378,81 @@ function renderHistorico(){
 // FUNCIONÁRIOS
 // ===========================
 
-function salvarFuncionario(){
-
-    const nome = document.getElementById("nomeFuncionario").value;
-
-    const funcao = document.getElementById("funcaoFuncionario").value;
-
-    const entrada = document.getElementById("entradaFuncionario").value;
-
-    const saida = document.getElementById("saidaFuncionario").value;
-
+function salvarFuncionario() {
+    const nome = document.getElementById("nomeFuncionario").value.trim();
+    const funcao = document.getElementById("funcaoFuncionario").value.trim();
+    const entrada = document.getElementById("entradaFuncionario").value.trim();
+    const saida = document.getElementById("saidaFuncionario").value.trim();
     const alojamento = document.getElementById("alojamentoFuncionario").value;
 
-   
-
-    // CAPTURA DOS CAMPOS (VR volta a ser select, VT é o novo input de valor)
-
     const vr = document.getElementById("vrFuncionario").value;
-
-    const vtInput = document.getElementById("vtFuncionario").value.trim();
-
-
+    const vtInput = document.getElementById("vtFuncionario").value.trim().replace(",", ".");
 
     // VALIDAÇÃO: Garante que todos os campos obrigatórios estejam preenchidos
-
-    if(!nome || !funcao || !entrada || !saida){
-
+    if (!nome || !funcao || !entrada || !saida) {
         mostrarToast("Por favor, preencha todos os campos do funcionário.");
-
         return;
-
     }
 
-
-
-    // TRATAMENTO DO VALE TRANSPORTE: Converte para número puro (se vazio, vira 0)
-
-    const valeTransporteValor = vtInput !== "" ? Number(vtInput) : 0;
-
-
+    // TRATAMENTO DO VALE TRANSPORTE: Aceita número quebrado (se vazio ou inválido, vira 0)
+    const vtNum = vtInput !== "" ? Number(vtInput) : 0;
+    const valeTransporteValor = !Number.isNaN(vtNum) && vtNum >= 0 ? vtNum : 0;
 
     // VERIFICA SE ESTÁ EDITANDO OU CRIANDO UM NOVO
-
     if (idFuncionarioEditando !== null) {
-
         const funcionario = funcionarios.find(f => f.id === idFuncionarioEditando);
 
-       
-
         if (funcionario) {
-
             funcionario.nome = nome;
-
             funcionario.funcao = funcao;
-
-            funcionario.entrada = Number(entrada);
-
-            funcionario.saida = Number(saida);
-
+            funcionario.entrada = entrada;
+            funcionario.saida = saida;
             funcionario.alojamento = alojamento;
-
-            funcionario.vr = vr; // Envia "Sim" ou "Não" direto do select
-
+            funcionario.vr = vr;
             funcionario.valeTransporte = valeTransporteValor;
 
-           
-
             mostrarToast("Funcionário atualizado com sucesso!");
-
         }
-
         idFuncionarioEditando = null;
-
     } else {
-
         // ADICIONA O NOVO FUNCIONÁRIO AO ARRAY
-
         funcionarios.push({
-
             id: Date.now(),
-
             nome,
-
             funcao,
-
-            entrada: Number(entrada),
-
-            saida: Number(saida),
-
+            entrada,
+            saida,
             alojamento,
-
-            vr, // Envia "Sim" ou "Não" direto do select
-
+            vr,
             valeTransporte: valeTransporteValor
-
         });
 
-
-
         mostrarToast("Funcionário cadastrado com sucesso!");
-
     }
-
-
 
     // Salva tudo localmente e envia para a planilha
-
     salvarTudo();
 
-
-
     // Atualiza a interface visual
-
     renderFuncionarios();
 
-
-
     // LIMPA OS CAMPOS DO FORMULÁRIO APÓS SALVAR
-
     document.getElementById("nomeFuncionario").value = "";
-
     document.getElementById("funcaoFuncionario").value = "";
-
     document.getElementById("entradaFuncionario").value = "";
-
     document.getElementById("saidaFuncionario").value = "";
-
     document.getElementById("alojamentoFuncionario").value = "Não";
-
-    document.getElementById("vrFuncionario").value = "Não"; // Reseta o select para "Não"
-
-    document.getElementById("vtFuncionario").value = "";    // Limpa o input do VT
-
-
+    document.getElementById("vrFuncionario").value = "Não";
+    document.getElementById("vtFuncionario").value = "";
 
     // Restaura o texto padrão do botão
-
     const botaoSalvar = document.querySelector("button[onclick='salvarFuncionario()']");
-
     if (botaoSalvar) {
-
         botaoSalvar.textContent = "Salvar Funcionário";
-
     }
-
 }
 
-function renderFuncionarios(lista = funcionarios){
+function renderFuncionarios(lista = funcionarios) {
     const div = document.getElementById("listaFuncionarios");
     if (!div) {
         console.warn("Aviso: Elemento 'listaFuncionarios' não está visível nesta tela. Renderização ignorada.");
@@ -541,27 +469,32 @@ function renderFuncionarios(lista = funcionarios){
         let classeStatus = "vermelho";
 
         if (registro) {
-            if (registro.saida) { classeStatus = "azul"; } 
-            else if (registro.almocoRetorno) { classeStatus = "laranja"; } 
-            else if (registro.almocoSaida) { classeStatus = "verde"; } 
-            else if (registro.entrada) {
+            if (registro.saida) {
+                classeStatus = "azul";
+            } else if (registro.almocoRetorno) {
+                classeStatus = "laranja";
+            } else if (registro.almocoSaida) {
+                classeStatus = "verde";
+            } else if (registro.entrada) {
                 const tempoDecorrido = agoraTimestamp - (registro.timestampEntrada || agoraTimestamp);
                 classeStatus = tempoDecorrido > tresHorasEmMs ? "laranja" : "verde";
             }
         }
 
-        const entradaExibicao = (funcionario.entrada !== undefined && funcionario.entrada !== null) ? funcionario.entrada : "--";
-        const saidaExibicao = (funcionario.saida !== undefined && funcionario.saida !== null) ? funcionario.saida : "--";
-        
+        const entradaExibicao = funcionario.entrada || "--:--";
+        const saidaExibicao = funcionario.saida || "--:--";
+
         // Exibição dos benefícios nos cards da tela
-        const vtExibicao = funcionario.valeTransporte ? Number(funcionario.valeTransporte).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : "R$ 0,00";
+        const vtExibicao = funcionario.valeTransporte
+            ? Number(funcionario.valeTransporte).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })
+            : "R$ 0,00";
         const vrExibicao = (funcionario.vr === "Sim" || Number(funcionario.vr) > 0) ? "R$ 17,00" : "Não";
 
         div.innerHTML += `
         <div class="funcionario ${classeStatus}">
             <strong>${funcionario.nome}</strong>
             <p>Função: ${funcionario.funcao}</p>
-            <p>Horário: ${entradaExibicao}h às ${saidaExibicao}h</p>
+            <p>Horário: ${entradaExibicao} às ${saidaExibicao}</p>
             <p><small>VR: ${vrExibicao} | VT: ${vtExibicao}</small></p>
             <div class="botoes">
                 <button class="btn-editar" onclick="editarFuncionario(${funcionario.id})">Editar</button>
